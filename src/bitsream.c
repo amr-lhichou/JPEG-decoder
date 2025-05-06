@@ -13,7 +13,7 @@ Bitstream* init_bitstream(char* nom_fichier){
     }
     // vérification de l'extension (.jpg ou jpeg)
     char *ext = strrchr(nom_fichier, '.');
-    if ((ext == NULL) || !((strcmp(ext, ".jepg") == 0) || (strcmp(ext, ".jpg") == 0))){
+    if ((ext == NULL) || !((strcmp(ext, ".jpeg") == 0) || (strcmp(ext, ".jpg") == 0))){
         printf("Erreur: le fichier n'est pas de type 'jpg' ou 'jpeg'.\n");
         exit(0);
     }
