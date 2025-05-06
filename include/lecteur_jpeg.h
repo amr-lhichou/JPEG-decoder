@@ -17,8 +17,6 @@ typedef struct
     huffman_table_t huffman_tables[2][2];
     quant_table_t quant_table[4];
 } jpeg_image_t;
-// test comment
-
 /* 
 * Fonction: lecteur_jpeg
 * Spec: extraction de données du fichier JPEG
