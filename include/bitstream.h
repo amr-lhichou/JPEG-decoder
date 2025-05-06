@@ -24,6 +24,16 @@ typedef struct
 Bitstream* init_bitstream(char* nom_fichier);
 
 /* 
+* Fonction: fermer_bitsream
+* Spec: ferme le fichier dont on lit les informations
+* 
+* @fichier : Bitstream a fermer
+*
+* @return: Rien
+*/
+void fermer_bitstream(Bitstream *fichier);
+
+/* 
 * Fonction: lire_bit
 * Spec: lit un bit du fichier
 * 
@@ -53,5 +63,15 @@ uint32_t lire_n_bits(Bitstream *fichier, uint32_t n);
 * @return: le premier octet à lire dans le fichier
 */
 uint8_t lire_octet(Bitstream *fichier);
+
+/* 
+* Fonction: lire_2_octets
+* Spec: lit 2 octets consecutifs du fichier
+*
+* @fichier : fichier en mode lecture
+* 
+* @return: les 2 premiers octets à lire dans le fichier
+*/
+uint16_t lire_2_octets(Bitstream *fichier);
 
 #endif

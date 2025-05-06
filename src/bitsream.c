@@ -24,6 +24,11 @@ Bitstream* init_bitstream(char* nom_fichier){
     return fichier;
 }
 
+void fermer_bitstream(Bitstream *fichier){
+    fclose(fichier->ptr);
+    return;
+}
+
 uint8_t lire_bit(Bitstream *fichier){
     // Dans le cas où on a lu tout l'octet actuel
     if (fichier->bit_pos == -1){
@@ -53,4 +58,12 @@ uint8_t lire_octet(Bitstream *fichier){
     //else
     octet = lire_n_bits(fichier, 8);
     return octet;
+}
+
+
+uint16_t lire_2_octets(Bitstream *fichier){
+    uint16_t val = 0;
+    val = lire_octet(fichier);
+    val = (val << 8) | lire_octet(fichier);
+    return val;
 }
