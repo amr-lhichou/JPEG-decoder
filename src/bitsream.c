@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdint.h>
+#include <string.h>
 #include "../include/bitstream.h"
 
 Bitstream* init_bitstream(char* nom_fichier){
@@ -10,6 +11,13 @@ Bitstream* init_bitstream(char* nom_fichier){
         printf("Erreur: le fichier %s n'existe pas, ou n'est pas accessible en mode lecture.\n", nom_fichier);
         exit(0);
     }
+    // vérification de l'extension (.jpg ou jpeg)
+    char *ext = strrchr(nom_fichier, '.');
+    if ((ext == NULL) || !((strcmp(ext, ".jepg") == 0) || (strcmp(ext, ".jpg") == 0))){
+        printf("Erreur: le fichier n'est pas de type 'jpg' ou 'jpeg'.\n");
+        exit(0);
+    }
+
     fichier->ptr = ptr_fichier;
     fichier->oct = fgetc(fichier->ptr);
     fichier->bit_pos = 7;
