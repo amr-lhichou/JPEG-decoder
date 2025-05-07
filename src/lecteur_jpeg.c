@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdbool.h>
 #include "../include/lecteur_jpeg.h"
 #include "../include/bitstream.h"
 
@@ -16,17 +17,39 @@ jpeg_image_t* decode_jpeg(Bitstream *f){
                 case SOI:
                     break;
                 case APP0:
+                    printf("\n");
+                    printf("----- Section APP0 -----\n");
                     traiter_APP0(f);
-                    printf("APP0: Success\n");
+                    printf("---- APP0 : Success ----\n");
+                    printf("\n");
                     break;
                 case COM:
+                    printf("\n");
+                    printf("----- Section COM -----\n");
                     traiter_COM(f);
-                    printf("COM: Success\n");
+                    printf("---- COM : Success ----\n");
+                    printf("\n");
+                    break;
+                case DQT:
+                    printf("\n");
+                    printf("----- Section DQT -----\n");
+                    traiter_DQT(f, img);
+                    printf("---- DQT : Success ----\n");
+                    printf("\n");
                     break;
                 case SOF0:
+                    printf("\n");
+                    printf("----- Section SOF0 -----\n");
                     traiter_SOF0(f, img);
-                    printf("SOF0: Success\n");
+                    printf("---- SOF0 : Success ----\n");
+                    printf("\n");
                     break;
+                case DHT:
+                    printf("\n");
+                    printf("----- Section DHT -----\n");
+                    traiter_DHT(f, img);
+                    printf("---- DHT : Success ----\n");
+                    printf("\n");
                 default:
                     break;
             }
@@ -108,7 +131,7 @@ void traiter_SOF0(Bitstream *f, jpeg_image_t *img){
     // largeur
     img->largeur = lire_2_octets(f);
     taille = taille - 2;
-    printf("Taille d'image: %ux%u\n", img->longueur, img->largeur);
+    printf("Taille d'image: %ux%u\n", img->largeur, img->longueur);
     // nb composantes
     img->nb_composantes = lire_octet(f);
     taille--;
@@ -132,4 +155,63 @@ void traiter_SOF0(Bitstream *f, jpeg_image_t *img){
         exit(1);
     }
     return;
+}
+
+void traiter_DQT(Bitstream *f, jpeg_image_t *img){
+    size_t taille = lire_2_octets(f);
+    taille = taille - 2;
+    uint8_t nb_tables = (uint8_t)(taille / 64); // on travaille avec des tables de precision 8 bits
+    printf("Nb tables quant: %u\n", nb_tables);
+    uint8_t indice_table;
+    for (size_t i = 0; i < nb_tables; i++)
+    {
+        if (lire_n_bits(f, 4) != 0)
+            {
+                printf("Erreur: Precision des tables de quantification est different que 8 (DQT).\n");
+                fermer_bitstream(f);
+                exit(1);
+            }
+        indice_table = lire_n_bits(f, 4);
+        img->quant_tables[indice_table].definie = true;
+        printf("Table d'incdice %u: ", indice_table);
+        for (uint8_t j = 0; j < 64; j++)
+        {
+            img->quant_tables[indice_table].vals[j] = lire_octet(f);
+            printf("%u ", img->quant_tables[indice_table].vals[j]);
+        }
+        printf("\n");
+    }
+
+    return;
+}
+
+void traiter_DHT(Bitstream *f, jpeg_image_t *img){
+    size_t taille = lire_2_octets(f);
+    taille = taille - 2;
+    // lecture des indices
+    uint8_t comp = lire_n_bits(f, 4);
+    uint8_t indice = lire_n_bits(f, 4);
+    printf("Comp: %u, Indice: %u\n", comp, indice);
+    // lecture de nombres des longueurs
+    uint8_t octet_courant;
+    printf("Longueurs: ");
+    for (size_t i = 0; i < 16; i++){
+        octet_courant = lire_octet(f);
+        img->huffman_tables[comp][indice].num_codes[i] = octet_courant;
+        if (octet_courant != 0){
+            img->huffman_tables[comp][indice].nb_symbs = img->huffman_tables[comp][indice].nb_symbs + octet_courant;
+        }
+        printf("%u ", octet_courant);
+    }
+    printf("\n");
+    printf("Nb symboles: %d\n", img->huffman_tables[comp][indice].nb_symbs);
+    // lecture des symboles
+    printf("Symboles: ");
+    for (uint32_t i = 0; i < img->huffman_tables[comp][indice].nb_symbs; i++)
+    {
+        octet_courant = lire_octet(f);
+        img->huffman_tables[comp][indice].symboles[i] = octet_courant;
+        printf("%x ", octet_courant);
+    }
+    printf("\n");
 }

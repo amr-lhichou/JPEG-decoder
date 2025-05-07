@@ -5,8 +5,8 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include "bitstream.h"
-// #include "huffman.h"
-// #include "quantification.h"
+#include "huffman.h"
+#include "quantification.h"
 
 enum
 {
@@ -32,8 +32,8 @@ typedef struct
     uint32_t largeur, longueur;
     uint32_t nb_composantes; 
     composante_t composantes[3];
-    // huffman_table_t huffman_tables[2][2];
-    // quant_table_t quant_tables[4];
+    quant_table_t quant_tables[4];
+    huffman_table_t huffman_tables[2][2];
     // uint32_t h_max;
     // uint32_t v_max;
 } jpeg_image_t;
@@ -77,5 +77,28 @@ void traiter_COM(Bitstream *f);
  * @return: Rien
  */
 void traiter_SOF0(Bitstream *f, jpeg_image_t *img);
+
+/*
+ * Fonction: traiter_DQT
+ * Spec: Traite la section DQT de l'image et ajoute les informations en relation avec cette section a img
+ * 
+ * @f: Le bitstream
+ * @img: la structure contenant les infos du JPEG
+ * 
+ * @return: Rien
+ */
+void traiter_DQT(Bitstream *f, jpeg_image_t *img);
+
+/*
+ * Fonction: traiter_SHT
+ * Spec: Traite la section DHT de l'image et ajoute les informations en relation avec cette section a img
+ * 
+ * @f: Le bitstream
+ * @img: la structure contenant les infos du JPEG
+ * 
+ * @return: Rien
+ */
+void traiter_DHT(Bitstream *f, jpeg_image_t *img);
+
 
 #endif
