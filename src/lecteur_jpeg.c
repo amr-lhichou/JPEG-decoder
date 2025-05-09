@@ -6,8 +6,17 @@
 #include "../include/lecteur_jpeg.h"
 #include "../include/bitstream.h"
 
+void init_jpeg(jpeg_image_t *img){
+    img->largeur = 0;
+    img->longueur = 0;
+    img->nb_composantes = 0;
+    img->spectre = 0;
+    img->data = malloc(sizeof(Data));
+}
+
 jpeg_image_t* decode_jpeg(Bitstream *f){
     jpeg_image_t *img = malloc(sizeof(jpeg_image_t));
+    init_jpeg(img);
     uint8_t oct_actuel;
     do{
         oct_actuel = lire_octet(f);
@@ -50,6 +59,14 @@ jpeg_image_t* decode_jpeg(Bitstream *f){
                     traiter_DHT(f, img);
                     printf("---- DHT : Success ----\n");
                     printf("\n");
+                    break;
+                case SOS:
+                    printf("\n");
+                    printf("----- Section SOS -----\n");
+                    traiter_SOS(f, img);
+                    printf("---- SOS : Success ----\n");
+                    printf("\n");
+                    break;
                 default:
                     break;
             }
@@ -215,3 +232,130 @@ void traiter_DHT(Bitstream *f, jpeg_image_t *img){
     }
     printf("\n");
 }
+
+void afficher_donnees(Data* data){
+    Cellule_t *cel = data->tete;
+    printf("Données: ");
+    while (cel != NULL)
+    {
+        printf("%x ", cel->val);
+        cel = cel->suiv;
+    }
+    printf("\n");
+}
+
+
+void traiter_SOS(Bitstream *f, jpeg_image_t *img){
+    size_t taille = lire_2_octets(f);
+    taille = taille - 2;
+
+    uint8_t nb_composantes = lire_octet(f);
+    printf("Nb composantes: %u\n", nb_composantes);
+
+    for (size_t i = 0; i < nb_composantes; i++){
+        uint8_t id_comp = lire_octet(f);
+        img->composantes[id_comp - 1].tableH_DC = lire_n_bits(f, 4);
+        img->composantes[id_comp - 1].tableH_AC = lire_n_bits(f, 4);
+        printf("Id comp: %u, DC/AC: %u%u\n",id_comp, img->composantes[id_comp - 1].tableH_DC, img->composantes[id_comp - 1].tableH_AC);
+    }
+
+    lire_octet(f); // on lit le 00 avant le spectre (toujours 0 en mode baseline)
+    img->spectre = lire_octet(f); // souvent 0x3F (63)
+    printf("Spectre: %u\n", img->spectre);
+    lire_octet(f); // l'octet d'approximation (en mode sequentielle c'est egale a 00)
+
+    // lecture de données
+    lire_donnees(f, img->data);
+    afficher_donnees(img->data);
+    return;
+}
+
+Cellule_t *creer_cellule(uint8_t val){
+    Cellule_t *nouv_cel = malloc(sizeof(Cellule_t));
+    nouv_cel->val = val;
+    nouv_cel->suiv = NULL;
+    return nouv_cel;
+}
+
+void init_data(Data *l){
+    if (l == NULL)
+        return;
+    l->tete = NULL;
+    l->queue = NULL;
+    return;
+}
+
+void ajout_en_tete(Data *l, uint8_t val){
+    if (l == NULL)
+        return;
+    if (l->tete == NULL){
+        l->tete = creer_cellule(val);
+        l->queue = l->tete;
+        return;
+    }
+    Cellule_t *cel = creer_cellule(val);
+    cel->suiv = l->tete;
+    l->tete = cel;
+    return;
+}
+
+void ajout_en_queue(Data *l, uint8_t val){
+    if (l == NULL)
+        return;
+    if (l->queue == NULL){
+        // queue est NULL donc pas de tete aussi
+        l->queue = creer_cellule(val);
+        l->tete = l->queue;
+        return;
+    }
+    Cellule_t *cel = creer_cellule(val);
+    l->queue->suiv = cel;
+    l->queue = cel;
+    return;
+}
+
+// void supprime_queue(Data *l){
+//     if (l == NULL)
+//         return;
+//     if (l->queue == NULL)
+//     {
+//         // Rien à faire
+//         return;
+//     }
+//     Cellule_t *cel = l->tete;
+//     if (cel->suiv == NULL){
+//         l->queue = NULL;
+//         l->tete = NULL;
+//         free(cel);
+//         return;
+//     }
+//     while (cel->suiv != l->queue){
+//         cel = cel->suiv;
+//     }
+//     l->queue = cel;
+//     cel = cel->suiv;
+//     free(cel);
+//     l->queue->suiv = NULL;
+// }
+
+void lire_donnees(Bitstream *f, Data *data){
+    uint8_t octet_courant;
+    bool fin = false;
+    do
+    {
+        octet_courant = lire_octet(f);
+        if (octet_courant == 0xFF){
+            octet_courant = lire_octet(f);
+            if (octet_courant == EOI){ // end of image
+                fin = true;
+            }
+            else{ // sinon alors il existe un stuff byte apres et on l'ajoute pas en tous cas
+                ajout_en_queue(data, 0xFF);
+            }
+            
+        } else{
+            ajout_en_queue(data, octet_courant);
+        }
+    } while (!fin);
+}
+

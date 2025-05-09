@@ -19,12 +19,35 @@ enum
     DHT = 0xC4,
     SOS = 0xDA,
     DRI = 0xDD,
+    STUFF_BYTE = 0x00,
 };
+
+/* 
+* Une cellule qui contient un octet et un pointeur vers la cellule suivante
+*/
+struct Cellule
+{
+    uint8_t val;
+    struct Cellule *suiv;
+};
+
+typedef struct Cellule Cellule_t;
+
+/* 
+* Une liste chainée qui contient les donnees compresses
+* On a choisi ce type de structure comme il y'a pas une contrainte de taille sur ce type
+*/
+typedef struct {
+    Cellule_t *tete;
+    Cellule_t *queue; // pour ajouter les données avec en temps constant
+} Data;
 
 typedef struct {
     uint8_t iC;
     uint8_t iQ;
     uint8_t h, v;
+    uint8_t tableH_DC; // table huffman DC a utiliser
+    uint8_t tableH_AC; // table huffman AC a utiliser
 } composante_t;
 
 typedef struct
@@ -34,9 +57,23 @@ typedef struct
     composante_t composantes[3];
     quant_table_t quant_tables[4];
     huffman_table_t huffman_tables[2][2];
-    // uint32_t h_max;
-    // uint32_t v_max;
+    uint8_t spectre; // spectre des blocs (normalement doit etre de 64 bits)
+    Data *data; // les donnees compressees
 } jpeg_image_t;
+
+/*
+ * Fonction: init_jpeg
+ * Spec: Initialiser les champs de la structure jpeg_image_t à des valeurs par défaut
+ *
+ * @img: Pointeur vers la structure jpeg_image_t à initialiser
+ *
+ * @return: Rien
+ *
+ * Cette fonction met tous les pointeurs internes à NULL et les champs numériques à 0
+ * pour garantir un état propre avant le décodage du JPEG.
+ */
+void init_jpeg(jpeg_image_t *img);
+
 /* 
 * Fonction: lecteur_jpeg
 * Spec: extraction de données du fichier JPEG
@@ -100,5 +137,81 @@ void traiter_DQT(Bitstream *f, jpeg_image_t *img);
  */
 void traiter_DHT(Bitstream *f, jpeg_image_t *img);
 
+/*
+ * Fonction: traiter_SOS
+ * Spec: Traite la section SOS de l'image et ajoute les informations en relation avec cette section a img
+ * 
+ * @f: Le bitstream
+ * @img: la structure contenant les infos du JPEG
+ * 
+ * @return: Rien
+ */
+void traiter_SOS(Bitstream *f, jpeg_image_t *img);
+
+/*
+ * Fonction: lire_donnees
+ * Spec: Lire les données compressées
+ *
+ * @f: Le bitstream
+ * @data: une liste chainée contenant les données
+ *
+ * @return: Rien
+ */
+void lire_donnees(Bitstream *f, Data *data);
+
+/*
+ * Fonction: creer_cellule
+ * Spec: Créer une nouvelle cellule contenant une valeur
+ *
+ * @val: La valeur à stocker dans la cellule (uint8_t)
+ *
+ * @return: Un pointeur vers la cellule nouvellement créée (Cellule_t*)
+ */
+Cellule_t* creer_cellule(uint8_t val);
+
+/*
+ * Fonction: init_data
+ * Spec: Initialiser la structure de données pour contenir les blocs décodés
+ *
+ * @l: Pointeur vers la structure Data à initialiser
+ *
+ * @return: Rien
+ */
+void init_data(Data *l);
+
+/*
+ * Fonction: ajout_en_tete
+ * Spec: Ajouter un bloc de données au début de la liste
+ *
+ * @l: Pointeur vers la liste chaînée Data
+ * @val: Valeur à ajouter
+ *
+ * @return: Rien
+ */
+void ajout_en_tete(Data *l, uint8_t val);
+
+/*
+ * Fonction: ajout_en_queue
+ * Spec: Ajouter un bloc de données à la fin de la liste
+ *
+ * @l: Pointeur vers la liste chaînée Data
+ * @val: Valeur à ajouter
+ *
+ * @return: Rien
+ */
+void ajout_en_queue(Data *l, uint8_t val);
+
+// /*
+//  * Fonction: supprime_queue
+//  * Spec: Supprimer la cellule située en fin de liste
+//  *
+//  * @l: Pointeur vers la liste chaînée Data
+//  *
+//  * @return: Rien
+//  *
+//  * Cette fonction libère la mémoire de la dernière cellule.
+//  * Si la liste est vide ou ne contient qu’un seul élément, elle gère ces cas proprement.
+//  */
+// void supprime_queue(Data *l);
 
 #endif
