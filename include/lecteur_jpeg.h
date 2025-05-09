@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include "bitstream.h"
 #include "huffman.h"
-#include "quantification.h"
+#include "decoder_outils.h"
 
 enum
 {
