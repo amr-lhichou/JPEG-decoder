@@ -314,30 +314,6 @@ void ajout_en_queue(Data *l, uint8_t val){
     return;
 }
 
-// void supprime_queue(Data *l){
-//     if (l == NULL)
-//         return;
-//     if (l->queue == NULL)
-//     {
-//         // Rien à faire
-//         return;
-//     }
-//     Cellule_t *cel = l->tete;
-//     if (cel->suiv == NULL){
-//         l->queue = NULL;
-//         l->tete = NULL;
-//         free(cel);
-//         return;
-//     }
-//     while (cel->suiv != l->queue){
-//         cel = cel->suiv;
-//     }
-//     l->queue = cel;
-//     cel = cel->suiv;
-//     free(cel);
-//     l->queue->suiv = NULL;
-// }
-
 void lire_donnees(Bitstream *f, Data *data){
     uint8_t octet_courant;
     bool fin = false;

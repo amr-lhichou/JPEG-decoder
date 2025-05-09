@@ -201,17 +201,5 @@ void ajout_en_tete(Data *l, uint8_t val);
  */
 void ajout_en_queue(Data *l, uint8_t val);
 
-// /*
-//  * Fonction: supprime_queue
-//  * Spec: Supprimer la cellule située en fin de liste
-//  *
-//  * @l: Pointeur vers la liste chaînée Data
-//  *
-//  * @return: Rien
-//  *
-//  * Cette fonction libère la mémoire de la dernière cellule.
-//  * Si la liste est vide ou ne contient qu’un seul élément, elle gère ces cas proprement.
-//  */
-// void supprime_queue(Data *l);
 
 #endif
