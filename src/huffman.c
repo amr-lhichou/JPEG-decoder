@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "../include/huffman.h"
-#include "../include/bitstream.h"
+#include "../include/datastream.h"
 
 // Crée un nouveau noeud vide
 huffman_noeud_t *creation_noeud() {
@@ -16,11 +16,11 @@ huffman_noeud_t *creation_noeud() {
 }
 
 
-void inserer_code(huffman_noeud_t *racine, uint8_t code, uint8_t longueur, uint8_t symbole) {
+void inserer_code(huffman_noeud_t *racine, uint8_t code, uint8_t longueur, int8_t symbole) {
     huffman_noeud_t *noeud = racine;
 
-    for(uint8_t i = longueur - 1; i >= 0; i--) {  // Parcourt les bits du code
-        uint8_t bit = (code >> i) & 1;            // Extrait le bit i 
+    for(int8_t i = longueur - 1; i >= 0; i--) {  // Parcourt les bits du code
+        int8_t bit = (code >> i) & 1;            // Extrait le bit i 
         if(bit == 0) {
             if(!noeud->gauche) { noeud->gauche = creation_noeud(); }  // Crée noeud gauche si vide
             noeud = noeud->gauche;
@@ -35,7 +35,7 @@ void inserer_code(huffman_noeud_t *racine, uint8_t code, uint8_t longueur, uint8
 }
 
 
-huffman_noeud_t *construire_arbre_huffman(uint8_t nb_symboles[16], uint8_t symboles[256]) {
+huffman_noeud_t *construire_arbre_huffman(uint8_t nb_symboles[16], int8_t symboles[256]) {
     huffman_noeud_t *racine = creation_noeud();
     uint8_t symbole_index = 0;
     uint8_t code = 0;
@@ -56,11 +56,11 @@ huffman_noeud_t *construire_arbre_huffman(uint8_t nb_symboles[16], uint8_t symbo
 }
 
 
-uint8_t decodage_huffman(Datastream *stream, huffman_noeud_t *racine) {
+int8_t decodage_huffman(Datastream *stream, huffman_noeud_t *racine) {
     huffman_noeud_t *noeud = racine;
 
     while(noeud && !noeud->est_feuille) {
-        uint8_t bit = lire_bit_data(stream);                  // Lit un bit
+        int8_t bit = lire_bit_data(stream);                  // Lit un bit
         if(bit == -1) {
             return -1;                                   // Erreur de lecture
         }
@@ -76,14 +76,14 @@ uint8_t decodage_huffman(Datastream *stream, huffman_noeud_t *racine) {
 }
 
 
-uint8_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec) {
-    uint8_t magnitude = decodage_huffman(stream, racine);   // Lit la magnitude
+int8_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec) {
+    int8_t magnitude = decodage_huffman(stream, racine);   // Lit la magnitude
 
     if(magnitude == -1) return -1;
 
     if(magnitude == 0) return dc_prec;                      // Cas spécial : même valeur que le précédent
 
-    uint8_t bits = lire_n_bits_data(stream, magnitude);          // Lit les bits
+    int8_t bits = lire_n_bits_data(stream, magnitude);          // Lit les bits
     if(bits == -1) return -1;
 
     int16_t valeur_dc;
@@ -99,31 +99,31 @@ uint8_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec
 }
 
 
-uint8_t decodage_ac(Datastream *stream, huffman_noeud_t *racine, int16_t bloc[64]) {
-    uint8_t k = 1;  // la position dans le bloc
+int8_t decodage_ac(Datastream *stream, huffman_noeud_t *racine, int16_t bloc[64]) {
+    int8_t k = 1;  // la position dans le bloc
 
     while(k < 64) {
-        uint8_t symbole = decodage_huffman(stream, racine);   // Lit un symbole RLE
+        int8_t symbole = decodage_huffman(stream, racine);   // Lit un symbole RLE
 
         if(symbole == -1) return -1;
 
         if(symbole == 0x00) break;         // End Of Block (EOB)
-        if(symbole == 0xF0) {              // ZRL : saut de 16 zéros
+        if(symbole == -16) {              // ZRL : saut de 16 zéros (-16 = 0xF0)
             k += 16;
             continue;
         }
 
-        uint8_t rle = symbole >> 4;         // Nombres de zéros à sauter
-        uint8_t magnitude = symbole & 0x0F; // Magnitude du coefficient
+        int8_t rle = symbole >> 4;         // Nombres de zéros à sauter
+        int8_t magnitude = symbole & 0x0F; // Magnitude du coefficient
 
         k += rle;                          // Avance de rle zéros
 
-        uint8_t bits = lire_n_bits_data(stream, magnitude);  // Lit les bits du coefficient
+        int8_t bits = lire_n_bits_data(stream, magnitude);  // Lit les bits du coefficient
 
         if(bits == -1) return -1;
 
         int16_t valeur_ac;
-        uint8_t msb = (bits >> (magnitude - 1)) & 1;     // Vérifie le signe
+        int8_t msb = (bits >> (magnitude - 1)) & 1;     // Vérifie le signe
 
         if(msb == 0){
             valeur_ac = bits - (1 << magnitude) + 1;     // Valeur négative

@@ -4,9 +4,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include "huffman.h"
 #include "bitstream.h"
-#include "decoder_outils.h"
+#include "quantification.h"
+
+#define MAX_HUFFMAN_SYMBOLES 256
 
 enum
 {
@@ -49,6 +50,12 @@ typedef struct {
     uint8_t tableH_DC; // table huffman DC a utiliser
     uint8_t tableH_AC; // table huffman AC a utiliser
 } composante_t;
+
+typedef struct {
+    uint8_t num_codes[16]; // liste de nombres des symboles de longueur i (0 < i < 16)
+    int8_t symboles[MAX_HUFFMAN_SYMBOLES]; // les symboles associés
+    uint8_t nb_symbs; // nb de symboles
+} huffman_table_t;
 
 typedef struct
 {

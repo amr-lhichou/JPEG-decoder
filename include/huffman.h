@@ -2,10 +2,8 @@
 #define HUFFMAN_H_
 
 #include <stdint.h>
-#include "bitstream.h"
 #include "datastream.h"
 
-#define MAX_HUFFMAN_SYMBOLES 256
 
 // Structure représentant un nœud dans l'arbre de Huffman
 typedef struct huffman_noeud {
@@ -15,11 +13,6 @@ typedef struct huffman_noeud {
     struct huffman_noeud *droite;   // sous-arbre droit (bit = 1)
 } huffman_noeud_t;
 
-typedef struct {
-    uint8_t num_codes[16]; // liste de nombres des symboles de longueur i (0 < i < 16)
-    uint8_t symboles[MAX_HUFFMAN_SYMBOLES]; // les symboles associés
-    uint32_t nb_symbs; // nb de symboles
-} huffman_table_t;
 
 /**
  * Crée un nœud vide de l'arbre Huffman.
@@ -36,7 +29,7 @@ huffman_noeud_t *creation_noeud();
  * @param longueur Longueur du code binaire
  * @param symbole  Symbole à insérer
  */
-void inserer_code(huffman_noeud_t *racine, uint8_t code, uint8_t longueur, uint8_t symbole);
+void inserer_code(huffman_noeud_t *racine, uint8_t code, uint8_t longueur, int8_t symbole);
 
 /**
  * Construit l'arbre de Huffman à partir de la table JPEG (nb de symboles par longueur et la liste des symboles).
@@ -45,7 +38,7 @@ void inserer_code(huffman_noeud_t *racine, uint8_t code, uint8_t longueur, uint8
  * @param symboles    Tableau contenant tous les symboles dans l'ordre.
  * @return la racine de l'arbre de Huffman construit.
  */
-huffman_noeud_t *construire_arbre_huffman(uint8_t nb_symboles[16], uint8_t symboles[256]);
+huffman_noeud_t *construire_arbre_huffman(uint8_t nb_symboles[16], int8_t symboles[256]);
 
 /**
  * Décode un symbole à partir d’un arbre de Huffman.
@@ -64,7 +57,7 @@ int8_t decodage_huffman(Datastream *stream, huffman_noeud_t *racine);
  * @param dc_prec    Coefficient DC précédent
  * @return Le nouveau coefficient DC ou -1 en cas d'erreur
  */
-int16_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec);
+int8_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec);
 
 /**
  * Décode les coefficients AC d’un bloc à partir du flux binaire et de l’arbre Huffman.
@@ -74,6 +67,6 @@ int16_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec
  * @param block   Tableau de 64 coefficients à remplir (doit déjà contenir DC en [0])
  * @return 0 si tout va bien, -1 en cas d'erreur.
  */
-int decodage_ac(Datastream *stream, huffman_noeud_t *racine, int16_t block[64]);
+int8_t decodage_ac(Datastream *stream, huffman_noeud_t *racine, int16_t block[64]);
 
 #endif // HUFFMAN_H_

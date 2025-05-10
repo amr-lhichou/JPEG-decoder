@@ -225,7 +225,7 @@ void traiter_DHT(Bitstream *f, jpeg_image_t *img){
     printf("Nb symboles: %d\n", img->huffman_tables[comp][indice].nb_symbs);
     // lecture des symboles
     printf("Symboles: ");
-    for (uint32_t i = 0; i < img->huffman_tables[comp][indice].nb_symbs; i++)
+    for (uint8_t i = 0; i < img->huffman_tables[comp][indice].nb_symbs; i++)
     {
         octet_courant = lire_octet(f);
         img->huffman_tables[comp][indice].symboles[i] = octet_courant;
