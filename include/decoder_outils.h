@@ -2,6 +2,13 @@
 #define DECODER_OUTILS_H
 
 #include <stdint.h>
+
+typedef struct
+{
+    bool definie; // precise si le tableau est definie ou pas
+    uint8_t vals[64]; // contient les valeurs de table de quantification
+} quant_table_t;
+
  
 /**
 * applique la déquantification d'un bloc 8x8 
