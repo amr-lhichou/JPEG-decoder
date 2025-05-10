@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include "../include/lecteur_jpeg.h"
 #include "../include/bitstream.h"
+#include "../include/datastream.h"
 
 void init_jpeg(jpeg_image_t *img){
     img->largeur = 0;

@@ -4,8 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include "bitstream.h"
 #include "huffman.h"
+#include "bitstream.h"
 #include "decoder_outils.h"
 
 enum

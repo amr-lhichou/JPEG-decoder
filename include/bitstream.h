@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <stdbool.h>
 
 typedef struct
 {
@@ -12,6 +13,7 @@ typedef struct
     int bit_pos; // position de lecture dans le bit actuel
 } Bitstream;
 
+/*        Partie Fichiers          */
 
 /* 
 * Fonction: init_bitsream
