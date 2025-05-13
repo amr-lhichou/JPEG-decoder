@@ -38,19 +38,19 @@ void inserer_code(huffman_noeud_t *racine, uint8_t code, uint8_t longueur, int8_
 huffman_noeud_t *construire_arbre_huffman(uint8_t nb_symboles[16], int8_t symboles[256]) {
     huffman_noeud_t *racine = creation_noeud();
     uint8_t symbole_index = 0;
-    uint8_t code = 0;
 
-    for(uint8_t longueur = 1; longueur <= 16; longueur++) {        // Pour chaque longueur de code
-        uint8_t comte = nb_symboles[longueur - 1];                 // Nombre de symboles de cette longueur
+    uint16_t code = 0;
 
-        for(uint8_t i = 0; i < comte; i++) {                        // Insère chaque symbole
-            uint8_t symbole = symboles[symbole_index];
-            inserer_code(racine, code, longueur, symbole);         // Ajoute le code dans l’arbre
-            code++;                                                // Passe au code suivant
+    for (uint8_t longueur = 1; longueur <= 16; longueur++) {
+        uint8_t count = nb_symboles[longueur - 1];
+
+        for (uint8_t i = 0; i < count; i++) {
+            inserer_code(racine, code, longueur, symboles[symbole_index]);
+            code++;
             symbole_index++;
         }
 
-        code <<= 1;                                                // Double la taille des codes pour la prochaine longueur
+        code <<= 1;  // Shift only once per length
     }
     return racine;
 }
@@ -83,16 +83,15 @@ int8_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec)
 
     if(magnitude == 0) return dc_prec;                      // Cas spécial : même valeur que le précédent
 
-    int8_t bits = lire_n_bits_data(stream, magnitude);          // Lit les bits
+    int16_t bits = lire_n_bits_data(stream, magnitude);          // Lit les bits
     if(bits == -1) return -1;
 
     int16_t valeur_dc;
-    uint8_t msb = (bits >> (magnitude - 1)) & 1;             // Extrait le MSB
 
-    if(msb == 0){
-        valeur_dc = bits - (1 << magnitude) + 1;             // Négatif
+    if (bits < (1 << (magnitude - 1))) {
+        valeur_dc = bits - (1 << magnitude) + 1;  // valeur négative
     } else {
-        valeur_dc = bits;                                    // Positif
+        valeur_dc = bits;  // valeur positive
     }
 
     return dc_prec + valeur_dc;                              // Ajoute au précédent
@@ -100,7 +99,9 @@ int8_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec)
 
 
 int8_t decodage_ac(Datastream *stream, huffman_noeud_t *racine, int16_t bloc[64]) {
-    int8_t k = 1;  // la position dans le bloc
+
+    memset(&bloc[1], 0, (64 - 1) * sizeof(int16_t));  // Zero bloc[1] to bloc[63]
+    uint8_t k = 1;  // la position dans le bloc
 
     while(k < 64) {
         int8_t symbole = decodage_huffman(stream, racine);   // Lit un symbole RLE
@@ -113,23 +114,23 @@ int8_t decodage_ac(Datastream *stream, huffman_noeud_t *racine, int16_t bloc[64]
             continue;
         }
 
-        int8_t rle = symbole >> 4;         // Nombres de zéros à sauter
-        int8_t magnitude = symbole & 0x0F; // Magnitude du coefficient
+        uint8_t rle = symbole >> 4;         // Nombres de zéros à sauter
+        uint8_t magnitude = symbole & 0x0F; // Magnitude du coefficient
 
         k += rle;                          // Avance de rle zéros
+        if (k >= 64) return -1;  // Invalid RunLength (exceeds block size)
 
-        int8_t bits = lire_n_bits_data(stream, magnitude);  // Lit les bits du coefficient
+    int16_t valeur_ac = 0;
+    if (magnitude > 0) {
+        int16_t bits = lire_n_bits_data(stream, magnitude);
+        if (bits == -1) return -1;
 
-        if(bits == -1) return -1;
-
-        int16_t valeur_ac;
-        int8_t msb = (bits >> (magnitude - 1)) & 1;     // Vérifie le signe
-
-        if(msb == 0){
-            valeur_ac = bits - (1 << magnitude) + 1;     // Valeur négative
+        if (bits < (1 << (magnitude - 1))) {
+            valeur_ac = bits - (1 << magnitude) + 1;
         } else {
-            valeur_ac = bits;                            // Valeur positive
+            valeur_ac = bits;
         }
+}
 
         if(k < 64) {
             bloc[k] = valeur_ac;                         // Place la valeur dans le bloc
