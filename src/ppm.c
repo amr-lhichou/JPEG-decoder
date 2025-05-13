@@ -27,8 +27,9 @@ char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, Pixels_t *pixels){
     Bloc_t *bloc = pixels->tete;
     while (bloc != NULL){
         ecrire_bloc(f, bloc->bloc);
+        bloc = bloc->suiv;
     }
-    
+
     fclose(f);
     return nom_sans_extension;
 }
