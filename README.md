@@ -32,3 +32,41 @@ Si vous avez besoin de droit supplémentaire sur votre dépôt git, venez voir l
 - Problème relationnel au sein du groupe ? Contactez [Pascal](https://fr.wikipedia.org/wiki/Pascal,_le_grand_fr%C3%A8re) !
 - Besoin de prendre l'air ? Le [Mont Rachais](https://fr.wikipedia.org/wiki/Mont_Rachais) est accessible à pieds depuis le bâtiment E !
 - Un peu juste sur le projet à quelques heures de la deadline ? Le [Montrachet](https://www.vinatis.com/achat-vin-puligny-montrachet) peut faire passer l'envie à certains de vos profs de vous mettre une tôle !
+
+---
+
+# Avancement
+
+## - Le 06 Mai 2025
+
+Mise en place du plan initial pour le Projets avec les modules (Fait principalement par Jad El Mir):
+
+![image](bin/plan_jpeg.jpg)
+
+**Répartition des tâches (dans un premier temps):**
+
+| Membre de l'équipe | Tâches |
+| :---: | :-- |
+| Jad Fawaz | Lecteur Jpeg, Bitstream |
+| Jad El Mir | Huffman |
+| Amr L'Hichou | Quantification, Zigzag, iDCT, colorspace |
+
+## - Le 09 Mai 2025
+
+**Tâches finies:**
+
+- Lecteur JPEG
+- Bitstream
+- Huffman (mais il y'a quelques bugs)
+- Quantification et zigzag
+- iDCT
+- Colorspace
+- Ajout d'un nouveau module Datastream (Par Jad Fawaz)
+
+**Répartition des nouvelles tâches:**
+
+| Membre de l'équipe | Tâches |
+| :---: | :-- |
+| Jad Fawaz | ppm et pgm writer, résolution des avec Jad El Mir |
+| Jad El Mir | Huffman (résolution des Bugs), écrire le programme principal|
+| Amr L'Hichou | iDCT rapide |
