@@ -10,7 +10,7 @@ void ecrire_bloc(FILE* output, const uint16_t bloc[8][8]){
     }
 }
 
-void ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, const uint16_t bloc[8][8]){
+char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, const uint16_t bloc[8][8]){
     char *nom_sans_extension = malloc(strlen(nom_fichier) * sizeof(char) + 1);
     strcpy(nom_sans_extension, nom_fichier);
     nom_sans_extension = strtok(nom_sans_extension, ".");
@@ -26,5 +26,5 @@ void ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, const uint16_t bloc[8
     fprintf(f, "255\n");
     ecrire_bloc(f, bloc);
     fclose(f);
-    free(nom_sans_extension);
+    return nom_sans_extension;
 }

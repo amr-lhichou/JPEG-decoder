@@ -28,13 +28,13 @@ void ecrire_bloc(FILE* output, const uint16_t bloc[8][8]);
  * @img: Pointeur vers la structure jpeg_image_t, utilisée pour déterminer le type d’image (N&B ou couleur)
  * @bloc: Bloc 8x8 contenant les valeurs de pixels (sur 16 bits) à écrire
  *
- * @return: Rien
+ * @return: Nom du nouveau fichier génèrée
  *
  * Cette fonction écrit un bloc d’image décodé dans un fichier.
  * Si l’image contient une seule composante, elle génère un fichier PGM (niveaux de gris).
  * Si l’image contient trois composantes (YCbCr converties en RGB), elle écrit un fichier PPM.
  * Les valeurs du bloc sont éventuellement tronquées ou rééchelonnées à 8 bits avant écriture.
  */
-void ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, const uint16_t bloc[8][8]);
+char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, const uint16_t bloc[8][8]);
 
 #endif
