@@ -12,7 +12,7 @@
 
 int main(int argc, char **argv)
 {
-    if (argc != 2) {
+    if (argc != 3) {
     	/* 
             Si y'a pas au moins un argument en ligne de commandes, on
     	    boude. 
@@ -65,7 +65,7 @@ int main(int argc, char **argv)
     fermer_bitstream(f);
 
     // sauvegarder dans un fichier
-    char *nom_fichier = "invader.pgm";
+    char *nom_fichier = argv[2];
     ecrire_ppm_pgm(nom_fichier, img, bloc_final);
     printf("Décodage terminé avec succès. Image écrite dans %s\n", nom_fichier);
 
