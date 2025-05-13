@@ -1,7 +1,10 @@
 #ifndef DECODER_OUTILS_H
 #define DECODER_OUTILS_H
 
+#define M_PI 3.14159
+
 #include <stdint.h>
+#include <stdbool.h>
 
 typedef struct
 {

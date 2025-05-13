@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "bitstream.h"
-#include "quantification.h"
+#include "decoder_outils.h"
 
 #define MAX_HUFFMAN_SYMBOLES 256
 
