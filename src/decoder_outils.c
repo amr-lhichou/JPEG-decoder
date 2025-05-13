@@ -95,3 +95,45 @@ void ycbcr_vers_rgb(uint8_t y, uint8_t cb, uint8_t cr,
     *g = (uint8_t) round(G);
     *b = (uint8_t) round(B);
 }
+
+
+Bloc_t *creer_bloc(uint16_t bloc[8][8]){
+    Bloc_t *cel = malloc(sizeof(Bloc_t));
+    memcpy(cel->bloc, bloc, sizeof(uint16_t) * 8 * 8);
+    cel->suiv = NULL;
+    return cel;
+}
+
+void init_pixels(Pixels_t *pixels){
+    pixels->tete = NULL;
+    pixels->queue = NULL;
+}
+
+void ajout_en_tete_pix(Pixels_t *pixels, uint16_t bloc[8][8]){
+    if (pixels == NULL)
+        return;
+    if (pixels->tete == NULL)
+    {
+        pixels->tete = creer_bloc(bloc);
+        pixels->queue = NULL;
+        return;
+    }
+    Bloc_t *nouv = creer_bloc(bloc);
+    nouv->suiv = pixels->tete;
+    pixels->tete = nouv;
+    return;
+}
+
+void ajout_en_queue_pix(Pixels_t *pixels, uint16_t bloc[8][8]){
+    if (pixels == NULL)
+        return;
+    if (pixels->queue == NULL){
+        pixels->queue = creer_bloc(bloc);
+        pixels->tete = pixels->queue;
+        return;
+    }
+    Bloc_t *nouv = creer_bloc(bloc);
+    pixels->queue->suiv = nouv;
+    pixels->queue = nouv;
+    return;
+}

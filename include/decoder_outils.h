@@ -3,6 +3,8 @@
 
 #define M_PI 3.14159
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -11,6 +13,70 @@ typedef struct
     bool definie; // precise si le tableau est definie ou pas
     uint8_t vals[64]; // contient les valeurs de table de quantification
 } quant_table_t;
+
+/* 
+* Une Cellule qui contient un bloc, et un pointeur pour le bloc suivant
+*/
+struct Bloc
+{
+    uint16_t bloc[8][8];
+    struct Bloc *suiv;
+};
+
+typedef struct Bloc Bloc_t;
+
+/*
+ * Une liste chainée, contient le premier bloc de pixels et le dernier bloc;
+ * On utilise souvent le dernier bloc pour ajouter des blocs à la fin de la liste,
+ * pour conserver l'ordre des pixels
+ */
+typedef struct {
+    Bloc_t *tete;
+    Bloc_t *queue;
+} Pixels_t;
+
+
+/*
+ * Fonction: creer_bloc
+ * Spec: Créer un nouveau bloc de pixels à partir d'un tableau 8x8 dynamique
+ *
+ * @bloc: Tableau dynamique 8x8 (uint16_t**) contenant les valeurs à copier
+ *
+ * @return: Un pointeur vers un Bloc_t nouvellement alloué contenant les données du bloc
+ */
+Bloc_t *creer_bloc(uint16_t bloc[8][8]);
+
+/*
+ * Fonction: init_pixels
+ * Spec: Initialiser une structure Pixels_t vide
+ *
+ * @pixels: Pointeur vers la structure Pixels_t à initialiser
+ *
+ * @return: Rien
+ */
+void init_pixels(Pixels_t *pixels);
+
+/*
+ * Fonction: ajout_en_tete_pix
+ * Spec: Ajouter un bloc de pixels au début de la liste Pixels_t
+ *
+ * @pixels: Pointeur vers la liste chaînée Pixels_t
+ * @bloc: Tableau dynamique 8x8 (uint16_t**) contenant les valeurs à insérer
+ *
+ * @return: Rien
+ */
+void ajout_en_tete_pix(Pixels_t *pixels, uint16_t bloc[8][8]);
+
+/*
+ * Fonction: ajout_en_queue_pix
+ * Spec: Ajouter un bloc de pixels à la fin de la liste Pixels_t
+ *
+ * @pixels: Pointeur vers la liste chaînée Pixels_t
+ * @bloc: Tableau dynamique 8x8 (uint16_t**) contenant les valeurs à insérer
+ *
+ * @return: Rien
+ */
+void ajout_en_queue_pix(Pixels_t *pixels, uint16_t bloc[8][8]);
 
  
 /**

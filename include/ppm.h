@@ -7,6 +7,7 @@
 #include <stdbool.h>
 #include "lecteur_jpeg.h"
 
+
 /*
  * Fonction: ecrire_bloc
  * Spec: Écrire un bloc 8x8 de pixels dans un fichier image (PPM ou PGM)
@@ -35,6 +36,6 @@ void ecrire_bloc(FILE* output, const uint16_t bloc[8][8]);
  * Si l’image contient trois composantes (YCbCr converties en RGB), elle écrit un fichier PPM.
  * Les valeurs du bloc sont éventuellement tronquées ou rééchelonnées à 8 bits avant écriture.
  */
-char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, const uint16_t bloc[8][8]);
+char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, Pixels_t *pixels);
 
 #endif
