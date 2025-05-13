@@ -67,6 +67,6 @@ Mise en place du plan initial pour le Projets avec les modules (Fait principalem
 
 | Membre de l'équipe | Tâches |
 | :---: | :-- |
-| Jad Fawaz | ppm et pgm writer, résolution des avec Jad El Mir |
+| Jad Fawaz | ppm et pgm writer, résolution des Bugs avec Jad El Mir |
 | Jad El Mir | Huffman (résolution des Bugs), écrire le programme principal|
 | Amr L'Hichou | iDCT rapide |
