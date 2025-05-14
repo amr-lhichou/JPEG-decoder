@@ -1,16 +1,16 @@
 #include "../include/ppm.h"
 
-
-
-void ecrire_bloc(FILE* output, const uint16_t bloc[8][8]){
-    for (int i = 0; i < 8; i++){
-        for (int j = 0; j < 8; j++){
-            fprintf(output, "%c", bloc[i][j]);
+void ecrire_ligne_blocs(FILE* output, uint32_t blocs_horiz, Bloc_t ligne[]){
+    for (uint8_t j = 0; j < 8; j++){
+        for (uint32_t i = 0; i < blocs_horiz; i++){
+            for (uint8_t k = 0; k < 8; k++){
+                fprintf(output, "%c", ligne[i][j][k]);
+            }
         }
     }
 }
 
-char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, Pixels_t *pixels){
+char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, uint32_t blocs_vert, uint32_t blocs_horiz, Bloc_t pixels[blocs_vert][blocs_horiz]){
     char *nom_sans_extension = malloc(strlen(nom_fichier) * sizeof(char) + 1);
     strcpy(nom_sans_extension, nom_fichier);
     nom_sans_extension = strtok(nom_sans_extension, ".");
@@ -24,10 +24,9 @@ char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, Pixels_t *pixels){
     }
     fprintf(f, "%u %u\n", img->largeur, img->longueur);
     fprintf(f, "255\n");
-    Bloc_t *bloc = pixels->tete;
-    while (bloc != NULL){
-        ecrire_bloc(f, bloc->bloc);
-        bloc = bloc->suiv;
+
+    for (uint32_t i = 0; i < img->longueur; i++){
+        ecrire_ligne_blocs(f, blocs_horiz, pixels[i]);
     }
 
     fclose(f);

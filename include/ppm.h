@@ -36,6 +36,5 @@ void ecrire_bloc(FILE* output, const uint16_t bloc[8][8]);
  * Si l’image contient trois composantes (YCbCr converties en RGB), elle écrit un fichier PPM.
  * Les valeurs du bloc sont éventuellement tronquées ou rééchelonnées à 8 bits avant écriture.
  */
-char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, Pixels_t *pixels);
-
+char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, uint32_t blocs_vert, uint32_t blocs_horiz, Bloc_t pixels[blocs_vert][blocs_horiz]);
 #endif
