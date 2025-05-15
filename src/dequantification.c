@@ -2,14 +2,12 @@
 
 
 /**
- * Applique la déquantification à un bloc 8×8 :
+ * Applique la déquantification à un bloc 1D de taille 64 :
  * on multiplie chaque coefficient par la valeur correspondante
  * dans la table de quantification.
  */
-void dequantifie_bloc(int16_t bloc[8][8], const uint8_t quant_table[8][8]) {
-    for (int ligne = 0; ligne < 8; ligne++) {
-        for (int colonne = 0; colonne < 8; colonne++) {
-            bloc[ligne][colonne] *= quant_table[ligne][colonne];
-        }
+void dequantifie_bloc(int16_t bloc[64], uint16_t quant_table[64]) {
+    for (int i = 0; i < 64; i++) {
+            bloc[i] *= quant_table[i];
     }
 }

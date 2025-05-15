@@ -7,7 +7,7 @@
 typedef struct
 {
     bool definie; // precise si le tableau est definie ou pas
-    uint8_t vals[64]; // contient les valeurs de table de quantification
+    uint16_t vals[64]; // contient les valeurs de table de quantification
 } quant_table_t;
 
 /* 
@@ -26,6 +26,6 @@ typedef uint16_t Bloc_t[8][8];
 * @param quant_table matrice de quantification JPEG (fournie)
 *
 */
-void dequantifie_bloc(int16_t bloc[8][8], const uint8_t quant_table[8][8]);
+void dequantifie_bloc(int16_t bloc[64], uint16_t quant_table[64]);
 
 #endif

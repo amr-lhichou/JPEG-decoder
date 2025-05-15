@@ -90,8 +90,7 @@ int main(int argc, char **argv)
         
             // traitement du bloc
 
-            uint8_t (*qtable)[8] = (uint8_t (*)[8])img->quant_tables[img->composantes[0].iQ].vals;
-            dequantifie_bloc(bloc_1d, qtable);
+            dequantifie_bloc(bloc_1d, img->quant_tables[img->composantes[0].iQ].vals);
 
             inverse_zigzag(bloc_1d, bloc_freq);
         
