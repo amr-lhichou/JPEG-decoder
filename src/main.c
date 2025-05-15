@@ -6,6 +6,9 @@
 #include "../include/bitstream.h"
 #include "../include/datastream.h"
 #include "../include/lecteur_jpeg.h"
+#include "../include/zigzag.h"
+#include "../include/idct.h"
+#include "../include/ycbcr.h"
 #include "../include/huffman.h"
 #include "../include/ppm.h"
 
@@ -86,10 +89,11 @@ int main(int argc, char **argv)
         
         
             // traitement du bloc
-            inverse_zigzag(bloc_1d, bloc_freq);
-        
+
             uint8_t (*qtable)[8] = (uint8_t (*)[8])img->quant_tables[img->composantes[0].iQ].vals;
-            dequantifie_bloc(bloc_freq, qtable);
+            dequantifie_bloc(bloc_1d, qtable);
+
+            inverse_zigzag(bloc_1d, bloc_freq);
         
             applique_idct(bloc_freq, bloc_spatial);
         

@@ -16,7 +16,7 @@ huffman_noeud_t *creation_noeud() {
 }
 
 
-void inserer_code(huffman_noeud_t *racine, uint8_t code, uint8_t longueur, int8_t symbole) {
+void inserer_code(huffman_noeud_t *racine, uint16_t code, uint8_t longueur, int8_t symbole) {
     huffman_noeud_t *noeud = racine;
 
     for(int8_t i = longueur - 1; i >= 0; i--) {  // Parcourt les bits du code
