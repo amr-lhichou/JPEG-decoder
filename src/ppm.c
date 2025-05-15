@@ -16,16 +16,16 @@ char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, uint32_t blocs_vert,
     nom_sans_extension = strtok(nom_sans_extension, ".");
     FILE *f;
     if (img->nb_composantes == 1){ // PGM
-        f = fopen(strcat(nom_sans_extension, ".pgm"), "w");
+        f = fopen(strcat(nom_sans_extension, ".pgm"), "wb");
         fprintf(f, "P5\n");
     } else { // PPM
-        f = fopen(strcat(nom_sans_extension, ".ppm"), "w");
+        f = fopen(strcat(nom_sans_extension, ".ppm"), "wb");
         fprintf(f, "P6\n");
     }
     fprintf(f, "%u %u\n", img->largeur, img->longueur);
     fprintf(f, "255\n");
 
-    for (uint32_t i = 0; i < img->longueur; i++){
+    for (uint32_t i = 0; i < blocs_vert; i++){
         ecrire_ligne_blocs(f, blocs_horiz, pixels[i]);
     }
 

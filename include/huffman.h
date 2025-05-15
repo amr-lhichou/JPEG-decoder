@@ -57,7 +57,7 @@ int8_t decodage_huffman(Datastream *stream, huffman_noeud_t *racine);
  * @param dc_prec    Coefficient DC précédent
  * @return Le nouveau coefficient DC ou -1 en cas d'erreur
  */
-int8_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec);
+int16_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec);
 
 /**
  * Décode les coefficients AC d’un bloc à partir du flux binaire et de l’arbre Huffman.
@@ -67,6 +67,8 @@ int8_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec)
  * @param block   Tableau de 64 coefficients à remplir (doit déjà contenir DC en [0])
  * @return 0 si tout va bien, -1 en cas d'erreur.
  */
-int8_t decodage_ac(Datastream *stream, huffman_noeud_t *racine, int16_t block[64]);
+int16_t decodage_ac(Datastream *stream, huffman_noeud_t *racine, int16_t block[64]);
+
+void afficher_arbre_huffman(huffman_noeud_t *racine, uint32_t path);
 
 #endif // HUFFMAN_H_

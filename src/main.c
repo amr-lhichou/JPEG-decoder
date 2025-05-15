@@ -15,18 +15,32 @@
 
 int main(int argc, char **argv)
 {
-    if (argc != 2) {
+    if (argc < 2) {
     	/* 
             Si y'a pas au moins un argument en ligne de commandes, on
     	    boude. 
         */
-    	fprintf(stderr, "Usage: %s fichier.jpeg\n", argv[0]);
+    	fprintf(stderr, "Usage: %s <option -v pour verbose> fichier.jpeg\n", argv[0]);
     	return EXIT_FAILURE;
     }
+    char *nom_fichier;
+    if (argc > 2){
+        if (strcmp(argv[1], "-v") == 0){
+            verbose = true;
+            nom_fichier = argv[2];
+        }
+        else
+        {
+            fprintf(stderr, "Usage: %s <option -v pour verbose> fichier.jpeg\n", argv[0]);
+    	    return EXIT_FAILURE;
+        }
+    }
+    else nom_fichier = argv[1];
+;
 
     // lecture jpeg
-    Bitstream *f = init_bitstream(argv[1]);
-    jpeg_image_t* img = decode_jpeg(f);
+    Bitstream *f = init_bitstream(nom_fichier);
+    jpeg_image_t *img = decode_jpeg(f);
     fermer_bitstream(f);
 
     // lecture des données compressées 
@@ -40,11 +54,15 @@ int main(int argc, char **argv)
         img->huffman_tables[0][iDC].num_codes,
         img->huffman_tables[0][iDC].symboles
     );
+    printf("---------- DC ------------\n");
+    afficher_arbre_huffman(arbre_dc, 0);
 
     huffman_noeud_t *arbre_ac = construire_arbre_huffman(
         img->huffman_tables[1][iAC].num_codes,
         img->huffman_tables[1][iAC].symboles
     );
+    printf("---------- AC ------------\n");
+    afficher_arbre_huffman(arbre_ac, 0);
 
     // initialisation des blocs
     int16_t bloc_1d[64];
@@ -69,13 +87,13 @@ int main(int argc, char **argv)
 
             if (est_vide(data))
             {
-                fprintf(stderr, "Fin du flux JPEG après %u blocs\n", i);
+                fprintf(stderr, "Fin du flux JPEG après %u blocs\n", i*j);
                 break;
             }
     
-            int8_t dc_val = decodage_dc(data, arbre_dc, dc_prec);
+            int16_t dc_val = decodage_dc(data, arbre_dc, dc_prec);
             if (dc_val == -1) {
-                fprintf(stderr, "Erreur DC au bloc %u\n", i);
+                fprintf(stderr, "Erreur DC au bloc (%u,%u)\n", i, j);
                 break;
             }
             dc_prec = dc_val;
@@ -83,7 +101,7 @@ int main(int argc, char **argv)
         
         
             if (decodage_ac(data, arbre_ac, bloc_1d) != 0) {
-                fprintf(stderr, "Erreur décodage AC au bloc %u\n", i);
+                fprintf(stderr, "Erreur décodage AC au bloc (%u,%u)\n", i, j);
                 return EXIT_FAILURE;
             }
         
@@ -97,7 +115,7 @@ int main(int argc, char **argv)
             applique_idct(bloc_freq, bloc_spatial);
         
             // conversion en pixels
-            for (uint8_t x = 0; x < 8; x++) {
+            for (uint8_t x = 0; x < 8; x++) { 
                 for (uint8_t y = 0; y < 8; y++) {
                     int16_t val = bloc_spatial[x][y];
         
@@ -113,7 +131,7 @@ int main(int argc, char **argv)
     }
 
     // sauvegarder dans un fichier
-    char * output = ecrire_ppm_pgm(argv[1], img, blocs_vert, blocs_horiz, pixels);
+    char * output = ecrire_ppm_pgm(nom_fichier, img, blocs_vert, blocs_horiz, pixels);
     printf("Décodage terminé avec succès. Image écrite dans %s\n", output);
 
     /* On se congratule. */

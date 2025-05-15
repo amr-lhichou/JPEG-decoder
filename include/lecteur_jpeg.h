@@ -10,6 +10,8 @@
 
 #define MAX_HUFFMAN_SYMBOLES 256
 
+extern bool verbose;
+
 enum
 {
     SOI = 0xD8,

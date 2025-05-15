@@ -7,6 +7,8 @@
 #include "../include/bitstream.h"
 #include "../include/datastream.h"
 
+bool verbose = false;
+
 void init_jpeg(jpeg_image_t *img){
     img->largeur = 0;
     img->longueur = 0;
@@ -25,59 +27,56 @@ jpeg_image_t* decode_jpeg(Bitstream *f){
             oct_actuel = lire_octet(f);
             switch (oct_actuel){
                 case SOI:
+                    if (verbose)
+                        printf("[SOI]\tmarker found\n");
                     break;
                 case APP0:
-                    printf("\n");
-                    printf("----- Section APP0 -----\n");
+                    if (verbose){
+                        printf("[APP0] ");
+                    }
                     traiter_APP0(f);
-                    printf("---- APP0 : Success ----\n");
-                    printf("\n");
                     break;
                 case COM:
-                    printf("\n");
-                    printf("----- Section COM -----\n");
+                    if (verbose)
+                        printf("[COM]");
                     traiter_COM(f);
-                    printf("---- COM : Success ----\n");
-                    printf("\n");
                     break;
                 case DQT:
-                    printf("\n");
-                    printf("----- Section DQT -----\n");
+                    if (verbose)
+                        printf("[DQT]");
                     traiter_DQT(f, img);
-                    printf("---- DQT : Success ----\n");
-                    printf("\n");
                     break;
                 case SOF0:
-                    printf("\n");
-                    printf("----- Section SOF0 -----\n");
+                    if (verbose)
+                        printf("[SOF0]");
                     traiter_SOF0(f, img);
-                    printf("---- SOF0 : Success ----\n");
-                    printf("\n");
                     break;
                 case DHT:
-                    printf("\n");
-                    printf("----- Section DHT -----\n");
+                    if (verbose)
+                        printf("[DHT]");
                     traiter_DHT(f, img);
-                    printf("---- DHT : Success ----\n");
-                    printf("\n");
                     break;
                 case SOS:
-                    printf("\n");
-                    printf("----- Section SOS -----\n");
+                    if (verbose)
+                        printf("[SOS]");
                     traiter_SOS(f, img);
-                    printf("---- SOS : Success ----\n");
-                    printf("\n");
                     break;
                 default:
                     break;
             }
         }
     } while (!feof(f->ptr));
+    if (verbose){
+        printf("bitstream empty\n");
+    }
     return img;
 }
 
 void traiter_APP0(Bitstream *f){
     size_t taille = lire_2_octets(f);
+    if (verbose){
+        printf("\tlength %lu bytes\n", taille);
+    }
     taille = taille - 2; // on enleve la partie concerant la taille de la section
     if (taille < 5){
         fermer_bitstream(f);
@@ -95,7 +94,9 @@ void traiter_APP0(Bitstream *f){
         printf("Erreur lors de la lecture de 'JFIF' dans la section APP0.\n");
         exit(1);
     }
+    if (verbose) printf("\tJFIF application\n");
 
+    if (verbose) printf("\tother parameters ignored (%lu bytes).\n", taille);
     // verification de la version, doit etre 1.1
     if (lire_octet(f) != 0x01){
         fermer_bitstream(f);
@@ -110,7 +111,6 @@ void traiter_APP0(Bitstream *f){
         exit(1);
     }
     taille--;
-
     // on passe par les autres octets de la section
     while (taille > 0){
         lire_octet(f);
@@ -122,25 +122,33 @@ void traiter_APP0(Bitstream *f){
 
 void traiter_COM(Bitstream *f){
     size_t taille = lire_2_octets(f);
+    if (verbose){
+        printf("\tlength %lu bytes\n", taille);
+    }
     taille = taille - 2;
     char commentaire[taille];
     for (size_t i = 0; i < taille; i++){
         commentaire[i] = lire_octet(f);
     }
-    printf("Commentaire: %s\n", commentaire);
+    if (verbose)
+        printf("\tComment found: \"%s\"\n", commentaire);
     return;
 }
 
 void traiter_SOF0(Bitstream *f, jpeg_image_t *img){
     size_t taille = lire_2_octets(f);
+    if (verbose){
+        printf("\tlength %lu bytes\n", taille);
+    }
     taille = taille - 2;
-
     // verification de la precision
     if (lire_octet(f) != 0x08){
         fermer_bitstream(f);
         printf("Erreur: Precision differente que 8 bits (SOF0).\n");
         exit(1);
     }
+    if (verbose)
+        printf("\tsample precision 8\n");
     taille--;
 
     // longueur
@@ -149,22 +157,31 @@ void traiter_SOF0(Bitstream *f, jpeg_image_t *img){
     // largeur
     img->largeur = lire_2_octets(f);
     taille = taille - 2;
-    printf("Taille d'image: %ux%u\n", img->largeur, img->longueur);
     // nb composantes
     img->nb_composantes = lire_octet(f);
     taille--;
-    printf("Nb composante: %u\n", img->nb_composantes);
+    if (verbose) {
+        printf("\timage height %u\n", img->longueur);
+        printf("\timage width %u\n", img->largeur);
+        printf("\tnb of component  %u\n", img->nb_composantes);
+    }
     // lire infos des composantes
     for (uint8_t i = 0; i < img->nb_composantes;i++){
         img->composantes[i].iC = lire_octet(f);
         img->composantes[i].h = lire_n_bits(f, 4);
         img->composantes[i].v = lire_n_bits(f, 4);
         img->composantes[i].iQ = lire_octet(f);
-        printf("- Composante numero %u:\n", i);
-        printf("> iC = %u\n", img->composantes[i].iC);
-        printf("> h = %u\n", img->composantes[i].h);
-        printf("> v = %u\n", img->composantes[i].v);
-        printf("> iQ = %u\n", img->composantes[i].iQ);
+        if (verbose){
+            if (i == 0)
+                printf("\tComponent Y\n");
+            else if (i == 1)
+                printf("\tComponent Cb\n");
+            else
+                printf("\tComponent Cr\n");
+            printf("\t\tid %u\n", img->composantes[i].iC);
+            printf("\t\tsampling factors (hxv) %ux%u\n", img->composantes[i].h, img->composantes[i].v);
+            printf("\t\tquantization table index %u\n", img->composantes[i].iQ);
+        }
         taille = taille - 3;
     }
     if (taille != 0){
@@ -177,9 +194,11 @@ void traiter_SOF0(Bitstream *f, jpeg_image_t *img){
 
 void traiter_DQT(Bitstream *f, jpeg_image_t *img){
     size_t taille = lire_2_octets(f);
+    if (verbose){
+        printf("\tlength %lu bytes\n", taille);
+    }
     taille = taille - 2;
     uint8_t nb_tables = (uint8_t)(taille / 64); // on travaille avec des tables de precision 8 bits
-    printf("Nb tables quant: %u\n", nb_tables);
     uint8_t indice_table;
     for (size_t i = 0; i < nb_tables; i++)
     {
@@ -191,13 +210,15 @@ void traiter_DQT(Bitstream *f, jpeg_image_t *img){
             }
         indice_table = lire_n_bits(f, 4);
         img->quant_tables[indice_table].definie = true;
-        printf("Table d'incdice %u: ", indice_table);
+        if (verbose) {
+            printf("\t\tquantization table index %u\n", indice_table);
+            printf("\t\tquantization precision 8 bits\n");
+            printf("\t\tquantization table read (64 bytes)\n");
+        }
         for (uint8_t j = 0; j < 64; j++)
         {
             img->quant_tables[indice_table].vals[j] = lire_octet(f);
-            printf("%u ", img->quant_tables[indice_table].vals[j]);
         }
-        printf("\n");
     }
 
     return;
@@ -205,33 +226,37 @@ void traiter_DQT(Bitstream *f, jpeg_image_t *img){
 
 void traiter_DHT(Bitstream *f, jpeg_image_t *img){
     size_t taille = lire_2_octets(f);
+    if (verbose){
+        printf("\tlength %lu bytes\n", taille);
+    }
     taille = taille - 2;
     // lecture des indices
     uint8_t comp = lire_n_bits(f, 4);
     uint8_t indice = lire_n_bits(f, 4);
-    printf("Comp: %u, Indice: %u\n", comp, indice);
     // lecture de nombres des longueurs
     uint8_t octet_courant;
-    printf("Longueurs: ");
+    if (verbose){
+        if (comp == 0)
+            printf("\t\tHuffman table type DC\n");
+        else
+            printf("\t\tHuffman table type AC\n");
+        printf("\t\tHuffman table index %u\n", indice);
+    }
     for (size_t i = 0; i < 16; i++){
         octet_courant = lire_octet(f);
         img->huffman_tables[comp][indice].num_codes[i] = octet_courant;
         if (octet_courant != 0){
             img->huffman_tables[comp][indice].nb_symbs = img->huffman_tables[comp][indice].nb_symbs + octet_courant;
         }
-        printf("%u ", octet_courant);
     }
-    printf("\n");
-    printf("Nb symboles: %d\n", img->huffman_tables[comp][indice].nb_symbs);
+    if (verbose)
+        printf("\t\ttotal nb of huffman symbols %u\n", img->huffman_tables[comp][indice].nb_symbs);
     // lecture des symboles
-    printf("Symboles: ");
     for (uint8_t i = 0; i < img->huffman_tables[comp][indice].nb_symbs; i++)
     {
         octet_courant = lire_octet(f);
         img->huffman_tables[comp][indice].symboles[i] = octet_courant;
-        printf("%x ", octet_courant);
     }
-    printf("\n");
 }
 
 void afficher_donnees(Data* data){
@@ -248,26 +273,39 @@ void afficher_donnees(Data* data){
 
 void traiter_SOS(Bitstream *f, jpeg_image_t *img){
     size_t taille = lire_2_octets(f);
+    if (verbose){
+        printf("\tlength %lu bytes\n", taille);
+    }
     taille = taille - 2;
 
     uint8_t nb_composantes = lire_octet(f);
-    printf("Nb composantes: %u\n", nb_composantes);
+    if (verbose)
+        printf("\tnb of components in scan %u\n", nb_composantes);
 
     for (size_t i = 0; i < nb_composantes; i++){
         uint8_t id_comp = lire_octet(f);
         img->composantes[id_comp - 1].tableH_DC = lire_n_bits(f, 4);
         img->composantes[id_comp - 1].tableH_AC = lire_n_bits(f, 4);
-        printf("Id comp: %u, DC/AC: %u%u\n",id_comp, img->composantes[id_comp - 1].tableH_DC, img->composantes[id_comp - 1].tableH_AC);
+        if (verbose){
+            printf("\tscan component index %lu\n", i);
+            printf("\t\tassociated to component of id %u (frame index %lu)\n", id_comp, i);
+            printf("\t\tassociated to DC Huffman table of index %u\n", img->composantes[id_comp - 1].tableH_DC);
+            printf("\t\tassociated to AC Huffman table of index %u\n", img->composantes[id_comp - 1].tableH_AC);
+        }
     }
 
     lire_octet(f); // on lit le 00 avant le spectre (toujours 0 en mode baseline)
     img->spectre = lire_octet(f); // souvent 0x3F (63)
-    printf("Spectre: %u\n", img->spectre);
     lire_octet(f); // l'octet d'approximation (en mode sequentielle c'est egale a 00)
 
+    if (verbose){
+        printf("\tother parameters ignored (3 bytes)\n");
+        printf("\tEnd of Scan Header (SOS)\n\n");
+        printf("... (image decompression) ...\n");
+    }
     // lecture de données
     lire_donnees(f, img->data);
-    afficher_donnees(img->data);
+    
     return;
 }
 
@@ -324,6 +362,8 @@ void lire_donnees(Bitstream *f, Data *data){
         if (octet_courant == 0xFF){
             octet_courant = lire_octet(f);
             if (octet_courant == EOI){ // end of image
+                if (verbose)
+                    printf("... Done\n");
                 fin = true;
             }
             else{ // sinon alors il existe un stuff byte apres et on l'ajoute pas en tous cas
@@ -334,5 +374,6 @@ void lire_donnees(Bitstream *f, Data *data){
             ajout_en_queue(data, octet_courant);
         }
     } while (!fin);
+    if (verbose)
+        printf("[EOI]\tmarker found\n");
 }
-
