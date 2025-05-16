@@ -41,6 +41,6 @@ test-nb-absolu:
   stage: test       # s'exécute à l'étape 'test'
   script:
     - mkdir -p out  # on crée le répertoire de sortie
-    - echo $(pwd)/images/invader.jpg # regardez, un chemin absolu !
+    - echo $(pwd)/images/invader.jpeg # regardez, un chemin absolu !
     - ./jpeg2ppm $(pwd)/images/invader.jpeg
     - test -f ./images/invader.pgm # on vérifie que le fichier de sortie existe
