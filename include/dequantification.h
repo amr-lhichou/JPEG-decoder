@@ -14,7 +14,7 @@ typedef struct
 * Une Cellule qui contient un bloc, et un pointeur pour le bloc suivant
 */
 
-typedef uint16_t Bloc_t[8][8];
+typedef uint32_t Bloc_t[8][8];
 
 
 /**
