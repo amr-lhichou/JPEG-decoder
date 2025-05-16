@@ -1,10 +1,13 @@
 #include "../include/ppm.h"
 
-void ecrire_ligne_blocs(FILE* output, uint32_t blocs_horiz, Bloc_t ligne[]){
-    for (uint8_t j = 0; j < 8; j++){
-        for (uint32_t i = 0; i < blocs_horiz; i++){
-            for (uint8_t k = 0; k < 8; k++){
+void ecrire_ligne_blocs(FILE* output, uint32_t blocs_horiz,  uint32_t largeur_image, uint8_t lignes_a_ecrire, Bloc_t ligne[]) {
+    for (uint8_t j = 0; j < lignes_a_ecrire; j++) {
+        uint32_t pixels_ecrits = 0;
+
+        for (uint32_t i = 0; i < blocs_horiz && pixels_ecrits < largeur_image; i++) {
+            for (uint8_t k = 0; k < 8 && pixels_ecrits < largeur_image; k++) {
                 fprintf(output, "%c", ligne[i][j][k]);
+                pixels_ecrits++;
             }
         }
     }
@@ -25,9 +28,14 @@ char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, uint32_t blocs_vert,
     fprintf(f, "%u %u\n", img->largeur, img->longueur);
     fprintf(f, "255\n");
 
-    for (uint32_t i = 0; i < blocs_vert; i++){
-        ecrire_ligne_blocs(f, blocs_horiz, pixels[i]);
+    uint32_t lignes_restantes = img->longueur;
+
+    for (uint32_t i = 0; i < blocs_vert && lignes_restantes > 0; i++) {
+        uint8_t lignes_a_ecrire = (lignes_restantes >= 8) ? 8 : lignes_restantes;
+        ecrire_ligne_blocs(f, blocs_horiz, img->largeur, lignes_a_ecrire, pixels[i]);
+        lignes_restantes -= lignes_a_ecrire;
     }
+
 
     fclose(f);
     return nom_sans_extension;

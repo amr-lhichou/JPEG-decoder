@@ -73,8 +73,8 @@ int main(int argc, char **argv)
 
     
     // calcul du nombre total de blocs
-    uint32_t blocs_horiz = img->largeur / 8;
-    uint32_t blocs_vert = img->longueur / 8;
+    uint32_t blocs_horiz = (img->largeur + 7) / 8;
+    uint32_t blocs_vert = (img->longueur + 7) / 8;
     uint32_t total_blocs = blocs_horiz * blocs_vert;
     Bloc_t pixels[blocs_vert][blocs_horiz];
 
@@ -92,10 +92,6 @@ int main(int argc, char **argv)
             }
     
             int16_t dc_val = decodage_dc(data, arbre_dc, dc_prec);
-            if (dc_val == -1) {
-                fprintf(stderr, "Erreur DC au bloc (%u,%u)\n", i, j);
-                break;
-            }
             dc_prec = dc_val;
             bloc_1d[0] = dc_prec;
         

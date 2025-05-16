@@ -29,7 +29,7 @@ huffman_noeud_t *creation_noeud();
  * @param longueur Longueur du code binaire
  * @param symbole  Symbole à insérer
  */
-void inserer_code(huffman_noeud_t *racine, uint16_t code, uint8_t longueur, int8_t symbole);
+void inserer_code(huffman_noeud_t *racine, uint64_t code, uint8_t longueur, int8_t symbole);
 
 /**
  * Construit l'arbre de Huffman à partir de la table JPEG (nb de symboles par longueur et la liste des symboles).

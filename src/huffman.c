@@ -16,7 +16,7 @@ huffman_noeud_t *creation_noeud() {
 }
 
 
-void inserer_code(huffman_noeud_t *racine, uint16_t code, uint8_t longueur, int8_t symbole) {
+void inserer_code(huffman_noeud_t *racine, uint64_t code, uint8_t longueur, int8_t symbole) {
     huffman_noeud_t *noeud = racine;
 
     for(int8_t i = longueur - 1; i >= 0; i--) {  // Parcourt les bits du code
@@ -79,7 +79,10 @@ int8_t decodage_huffman(Datastream *stream, huffman_noeud_t *racine) {
 int16_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec) {
     int8_t magnitude = decodage_huffman(stream, racine);   // Lit la magnitude
 
-    if(magnitude == -1) return -1;
+    if(magnitude == -1) {
+        fprintf(stderr, "Erreur: Magnitude = -1, impossible, voir lecture de données\n");
+        exit(3);
+    }
 
     if(magnitude == 0) return dc_prec;                      // Cas spécial : même valeur que le précédent
 

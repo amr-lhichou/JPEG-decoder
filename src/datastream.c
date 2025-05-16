@@ -17,7 +17,7 @@ uint8_t lire_bit_data(Datastream *data){
         data->oct_courant = data->oct_courant->suiv;
         if (est_vide(data)){
             printf("Plus de données à lire.\n");
-            return 0; // marche comme un code d'erreur
+            return -1; // marche comme un code d'erreur
         }
         data->bit_pos = 7;
     }
