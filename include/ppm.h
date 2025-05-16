@@ -21,6 +21,8 @@
  */
 void ecrire_bloc(FILE* output, const uint16_t bloc[8][8]);
 
+void ecrire_ligne_blocs(FILE *output, uint32_t blocs_horiz, uint8_t lignes_a_ecrire, Bloc_t ligne[], jpeg_image_t *img);
+
 /*
  * Fonction: ecrire_ppm_pgm
  * Spec: Écrire un bloc 8x8 de pixels dans un fichier image au format PPM (couleur) ou PGM (niveaux de gris)
@@ -36,5 +38,5 @@ void ecrire_bloc(FILE* output, const uint16_t bloc[8][8]);
  * Si l’image contient trois composantes (YCbCr converties en RGB), elle écrit un fichier PPM.
  * Les valeurs du bloc sont éventuellement tronquées ou rééchelonnées à 8 bits avant écriture.
  */
-char* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img, uint32_t blocs_vert, uint32_t blocs_horiz, Bloc_t pixels[blocs_vert][blocs_horiz]);
+FILE* ecrire_ppm_pgm(char * nom_fichier, jpeg_image_t *img);
 #endif

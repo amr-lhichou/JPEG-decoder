@@ -53,27 +53,38 @@ int main(int argc, char **argv)
             img->huffman_tables[1][iAC].symboles
         );
     }
-
+    
     // 5. Allouer blocs de pixels
-    Bloc_t pixels[blocs_vert][blocs_horiz];
-
+    Bloc_t pixels[blocs_horiz];
+    
     // Buffers temporaires
     int16_t bloc1d[64];
     int16_t bloc_freq[8][8];
     int16_t bloc_spat[8][8];
     uint8_t Y[8][8], Cb[8][8], Cr[8][8];
+    
+    FILE* output = ecrire_ppm_pgm(argv[1], img);
+    if (!output) {
+        fprintf(stderr, "Error: ecrire_ppm_pgm failed\n");
+        return EXIT_FAILURE;
+    }
+
+    uint32_t lignes_restantes = img->longueur;
 
     // 6. Décodage
-    for (uint32_t by = 0; by < blocs_vert; ++by) {
+    for (uint32_t by = 0; by < blocs_vert && lignes_restantes > 0; ++by) {
         for (uint32_t bx = 0; bx < blocs_horiz; ++bx) {
             // Pour chaque composante
             for (uint8_t c = 0; c < img->nb_composantes; ++c) {
+                if (bx == 464 && by == 0){
+                    printf("Here is the problem\n");
+                }
                 if (est_vide(data)) {
                     fprintf(stderr, "Warning: flux terminé prématurément\n");
                     break;
                 }
                 // DC
-                int16_t dc_val = decodage_dc(data, arbre_dc[c], dc_prev[c]);
+                int16_t dc_val = decodage_dc(data, arbre_dc[c], dc_prev[c], bx, by);
 
                 dc_prev[c] = dc_val;
                 bloc1d[0] = dc_val;
@@ -103,25 +114,25 @@ int main(int argc, char **argv)
             for (int i = 0; i < 8; ++i) {
                 for (int j = 0; j < 8; ++j) {
                     if (img->nb_composantes == 1) {
-                        pixels[by][bx][i][j] = (uint16_t)Y[i][j];
+                        pixels[bx][i][j] = (uint16_t)Y[i][j];
                     } else {
                         uint8_t r, g, b;
                         ycbcr_vers_rgb(Y[i][j], Cb[i][j], Cr[i][j], &r, &g, &b);
-                        pixels[by][bx][i][j] = (r << 16) | (g << 8) | b;
+                        pixels[bx][i][j] = (r << 16) | (g << 8) | b;
 
                     }
                 }
             }
         }
+
+    uint8_t lignes_a_ecrire = (lignes_restantes >= 8) ? 8 : lignes_restantes;
+    ecrire_ligne_blocs(output, blocs_horiz, lignes_a_ecrire, pixels, img);
+    lignes_restantes -= lignes_a_ecrire;
     }
 
     // 7. Écriture fichier
-    char *out = ecrire_ppm_pgm(argv[1], img, blocs_vert, blocs_horiz, pixels);
-    if (!out) {
-        fprintf(stderr, "Error: ecrire_ppm_pgm failed\n");
-        return EXIT_FAILURE;
-    }
-    printf("Décodage terminé : %s\n", out);
+    printf("Décodage terminé\n");
+    fclose(output);
 
     return EXIT_SUCCESS;
 }

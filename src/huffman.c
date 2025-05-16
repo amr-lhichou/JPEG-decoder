@@ -76,11 +76,11 @@ int8_t decodage_huffman(Datastream *stream, huffman_noeud_t *racine) {
 }
 
 
-int16_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec) {
+int16_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec, uint32_t bx, uint32_t by) {
     int8_t magnitude = decodage_huffman(stream, racine);   // Lit la magnitude
 
     if(magnitude == -1) {
-        fprintf(stderr, "Erreur: Magnitude = -1, impossible, voir lecture de données\n");
+        fprintf(stderr, "Erreur: Magnitude = -1, impossible, voir lecture de données\nBloc: (%u,%u)\n", bx, by);
         exit(3);
     }
 
