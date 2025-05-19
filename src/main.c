@@ -12,6 +12,51 @@
 #include "huffman.h"
 #include "dequantification.h"
 #include "ppm.h"
+#include "upsampling.h"
+
+
+void decoder_composante_blocs(Datastream *data,
+                              quant_table_t quant_table[],
+                              huffman_noeud_t *arbre_dc,
+                              huffman_noeud_t *arbre_ac,
+                              composante_t *comp,
+                              int16_t *dc_prev,
+                              uint8_t blocs_out[][8][8]) {
+        for (int hv = 0; hv < comp->h*comp->v; hv++) {
+            // Lire bloc Huffman (DC + AC)
+            int16_t bloc1d[64] = {0};
+            int16_t bloc_freq[8][8];
+            int16_t bloc_spat[8][8];
+
+            int16_t dc_val = decodage_dc(data, arbre_dc, *dc_prev);
+            *dc_prev = dc_val;
+            bloc1d[0] = dc_val;
+
+            if (decodage_ac(data, arbre_ac, bloc1d) != 0) {
+                fprintf(stderr, "Erreur AC bloc h=%d v=%d\n", hv / 2, hv % 2);
+                continue;
+            }
+
+            // Dequantification
+            dequantifie_bloc(bloc1d, quant_table->vals);
+
+            // Zigzag inverse
+            inverse_zigzag(bloc1d, bloc_freq);
+
+            // IDCT
+            applique_idct(bloc_freq, bloc_spat);
+
+            // Level shift + clamp → uint8_t
+            for (int i = 0; i < 8; ++i){
+                for (int j = 0; j < 8; ++j) {
+                    int val = bloc_spat[i][j];
+                    if (val < 0) val = 0;
+                    if (val > 255) val = 255;
+                    blocs_out[hv][i][j] = (uint8_t)val;
+                }
+            }  
+        }
+}
 
 int main(int argc, char **argv)
 {
@@ -25,16 +70,28 @@ int main(int argc, char **argv)
     jpeg_image_t *img = decode_jpeg(f);
     fermer_bitstream(f);
 
+    // 2. verification des facteur d'échantillonage
+    if (!sous_echantillonage_valide(img)){
+        printf("Erreur: Les contraintes sur les facteurs d'échantillonage ne sont pas respectées.\n");
+        return EXIT_FAILURE;
+    }
 
     // 3. Initialiser Datastream
     Datastream *data = init_datastream(img->data);
 
-    uint32_t blocs_horiz = (img->largeur + 7) / 8;
-    uint32_t blocs_vert  = (img->longueur + 7) / 8;
+    int h1 = img->composantes[0].h;
+    int v1 = img->composantes[0].v;
+    int h2 = img->composantes[1].h;
+    int v2 = img->composantes[1].v;
+    int h3 = img->composantes[2].h;
+    int v3 = img->composantes[2].v;
+
+    uint32_t mcu_horiz = (img->largeur  + (8 * h1 - 1)) / (8 * h1);
+    uint32_t mcu_vert  = (img->longueur + (8 * v1 - 1)) / (8 * v1); 
     printf("Image: %ux%u, blocs: %ux%u = %u blocks\n",
            img->largeur, img->longueur,
-           blocs_horiz, blocs_vert,
-           blocs_horiz * blocs_vert);
+           mcu_horiz, mcu_vert,
+           mcu_horiz * mcu_vert);
 
     // 4. Construire arbres Huffman pour chaque composante
     huffman_noeud_t *arbre_dc[3] = {0};
@@ -55,13 +112,10 @@ int main(int argc, char **argv)
     }
     
     // 5. Allouer blocs de pixels
-    Bloc_t pixels[blocs_horiz];
+    uint32_t pixels[mcu_horiz][v1 * 8][h1 * 8];
     
-    // Buffers temporaires
-    int16_t bloc1d[64];
-    int16_t bloc_freq[8][8];
-    int16_t bloc_spat[8][8];
-    uint8_t Y[8][8], Cb[8][8], Cr[8][8];
+    uint8_t Ys[h1*v1][8][8], Cbs[h2*v2][8][8], Crs[h3*v3][8][8];
+    uint8_t Cbs_up[h1*v1][8][8], Crs_up[h1*v1][8][8];
     
     FILE* output = ecrire_ppm_pgm(argv[1], img);
     if (!output) {
@@ -69,64 +123,44 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
-    uint32_t lignes_restantes = img->longueur;
+    int lignes_restantes = img->longueur;
 
     // 6. Décodage
-    for (uint32_t by = 0; by < blocs_vert && lignes_restantes > 0; ++by) {
-        for (uint32_t bx = 0; bx < blocs_horiz; ++bx) {
+    for (uint32_t by = 0; by < mcu_vert && lignes_restantes > 0; ++by) {
+        for (uint32_t bx = 0; bx < mcu_horiz; ++bx) {
             // Pour chaque composante
-            for (uint8_t c = 0; c < img->nb_composantes; ++c) {
-                if (bx == 464 && by == 0){
-                    printf("Here is the problem\n");
-                }
-                if (est_vide(data)) {
-                    fprintf(stderr, "Warning: flux terminé prématurément\n");
-                    break;
-                }
-                // DC
-                int16_t dc_val = decodage_dc(data, arbre_dc[c], dc_prev[c], bx, by);
-
-                dc_prev[c] = dc_val;
-                bloc1d[0] = dc_val;
-                // AC
-                if (decodage_ac(data, arbre_ac[c], bloc1d) != 0) {
-                    fprintf(stderr, "Error: AC decode comp %d at block %u,%u\n", c, bx, by);
-                    return EXIT_FAILURE;
-                }
-                // Dequant + zigzag + IDCT
-                dequantifie_bloc(bloc1d, img->quant_tables[img->composantes[0].iQ].vals);
-
-                inverse_zigzag(bloc1d, bloc_freq);
-
-                applique_idct(bloc_freq, bloc_spat);
-
-                // Level shift + clamp
-                for (int i = 0; i < 8; ++i) for (int j = 0; j < 8; ++j) {
-                    int v = bloc_spat[i][j];
-                    if (v < 0) v = 0;
-                    if (v > 255) v = 255;
-                    if (c == 0)        Y[i][j]  = (uint8_t)v;
-                    else if (c == 1)   Cb[i][j] = (uint8_t)v;
-                    else               Cr[i][j] = (uint8_t)v;
-                }
+            decoder_composante_blocs(data, &(img->quant_tables[img->composantes[0].iQ]), arbre_dc[0], arbre_ac[0], &(img->composantes[0]), &dc_prev[0], Ys);
+            if (img->nb_composantes != 1){
+                decoder_composante_blocs(data, &(img->quant_tables[img->composantes[1].iQ]), arbre_dc[1], arbre_ac[1], &(img->composantes[1]), &dc_prev[1], Cbs);
+                decoder_composante_blocs(data, &(img->quant_tables[img->composantes[2].iQ]), arbre_dc[2], arbre_ac[2], &(img->composantes[2]), &dc_prev[2], Crs);
+                upsample_composante(Cbs, Cbs_up, h1, v1, h2, v2);
+                upsample_composante(Crs, Crs_up, h1, v1, h3, v3);
             }
             // Remplissage du bloc pixels
-            for (int i = 0; i < 8; ++i) {
-                for (int j = 0; j < 8; ++j) {
-                    if (img->nb_composantes == 1) {
-                        pixels[bx][i][j] = (uint16_t)Y[i][j];
-                    } else {
-                        uint8_t r, g, b;
-                        ycbcr_vers_rgb(Y[i][j], Cb[i][j], Cr[i][j], &r, &g, &b);
-                        pixels[bx][i][j] = (r << 16) | (g << 8) | b;
+            for (int k = 0; k < h1 * v1; k++) {
+                int i_bloc = k / h1;  // ligne du bloc dans le MCU
+                int j_bloc = k % h1;  // colonne du bloc dans le MCU
 
+                for (int i = 0; i < 8; i++) {
+                    for (int j = 0; j < 8; j++) {
+                        int row = i_bloc * 8 + i;
+                        int col = j_bloc * 8 + j;
+
+                        if (img->nb_composantes == 1) {
+                            pixels[bx][row][col] = Ys[k][i][j];
+                        } else {
+                            uint8_t r, g, b;
+                            ycbcr_vers_rgb(Ys[k][i][j], Cbs_up[k][i][j], Crs_up[k][i][j], &r, &g, &b);
+                            pixels[bx][row][col] = (r << 16) | (g << 8) | b;
+                        }
                     }
                 }
             }
+
         }
 
-    uint8_t lignes_a_ecrire = (lignes_restantes >= 8) ? 8 : lignes_restantes;
-    ecrire_ligne_blocs(output, blocs_horiz, lignes_a_ecrire, pixels, img);
+    uint8_t lignes_a_ecrire = (lignes_restantes >= v1 * 8) ? v1 * 8 : lignes_restantes;
+    ecrire_ligne_blocs(output, mcu_horiz, lignes_a_ecrire,v1, h1 ,pixels, img);
     lignes_restantes -= lignes_a_ecrire;
     }
 

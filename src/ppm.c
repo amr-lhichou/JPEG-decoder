@@ -1,11 +1,11 @@
 #include "../include/ppm.h"
 
-void ecrire_ligne_blocs(FILE* output, uint32_t blocs_horiz, uint8_t lignes_a_ecrire, Bloc_t ligne[], jpeg_image_t *img) {
+void ecrire_ligne_blocs(FILE* output, uint32_t blocs_horiz, uint8_t lignes_a_ecrire, uint8_t v1, uint8_t h1, uint32_t ligne[][v1 *8][h1*8], jpeg_image_t *img) {
     for (uint8_t j = 0; j < lignes_a_ecrire; j++) {
         uint32_t pixels_ecrits = 0;
 
         for (uint32_t i = 0; i < blocs_horiz && pixels_ecrits < img->largeur; i++) {
-            for (uint8_t k = 0; k < 8 && pixels_ecrits < img->largeur; k++) {
+            for (uint8_t k = 0; k < h1 * 8 && pixels_ecrits < img->largeur; k++) {
                 uint32_t pixel = ligne[i][j][k];
 
                 if (img->nb_composantes == 1) {

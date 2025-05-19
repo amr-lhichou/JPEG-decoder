@@ -10,12 +10,6 @@ typedef struct
     uint16_t vals[64]; // contient les valeurs de table de quantification
 } quant_table_t;
 
-/* 
-* Une Cellule qui contient un bloc, et un pointeur pour le bloc suivant
-*/
-
-typedef uint32_t Bloc_t[8][8];
-
 
 /**
 * applique la déquantification d'un bloc 8x8 

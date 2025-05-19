@@ -76,11 +76,11 @@ int8_t decodage_huffman(Datastream *stream, huffman_noeud_t *racine) {
 }
 
 
-int16_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec, uint32_t bx, uint32_t by) {
+int16_t decodage_dc(Datastream *stream, huffman_noeud_t *racine, int16_t dc_prec) {
     int8_t magnitude = decodage_huffman(stream, racine);   // Lit la magnitude
 
     if(magnitude == -1) {
-        fprintf(stderr, "Erreur: Magnitude = -1, impossible, voir lecture de données\nBloc: (%u,%u)\n", bx, by);
+        fprintf(stderr, "Erreur: Magnitude = -1, impossible, voir lecture de données\n");
         exit(3);
     }
 
@@ -148,7 +148,7 @@ int16_t decodage_ac(Datastream *stream, huffman_noeud_t *racine, int16_t bloc[64
 void afficher_arbre_huffman(huffman_noeud_t *racine, uint32_t path){
     if (racine == NULL) return;
     if (racine->gauche == NULL && racine->droite == NULL){
-        printf("path: %11b symbol: %x\n", path, racine->symbole);
+        printf("path: %x symbol: %x\n", path, racine->symbole); // à changer le format d'affichage plus tard
     } else {
         afficher_arbre_huffman(racine->gauche, path*2);
         afficher_arbre_huffman(racine->droite, path*2 + 1);
