@@ -163,7 +163,9 @@ void traiter_SOF0(Bitstream *f, jpeg_image_t *img){
     if (verbose) {
         printf("\timage height %u\n", img->longueur);
         printf("\timage width %u\n", img->largeur);
-        printf("\tnb of component  %u\n", img->nb_composantes);
+        if (img->nb_composantes != 1)
+            printf("\tnb of components  %u\n", img->nb_composantes);
+        else printf("\tnb of component  %u\n", img->nb_composantes);
     }
     // lire infos des composantes
     for (uint8_t i = 0; i < img->nb_composantes;i++){

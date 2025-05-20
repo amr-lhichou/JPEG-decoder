@@ -58,13 +58,32 @@ void decoder_composante_blocs(Datastream *data,
 
 int main(int argc, char **argv)
 {
-    if (argc != 2) {
-        fprintf(stderr, "Usage: %s fichier.jpeg\n", argv[0]);
-        return EXIT_FAILURE;
+    if (argc < 2) {
+    	/* 
+            Si y'a pas au moins un argument en ligne de commandes, on
+    	    boude. 
+        */
+    	fprintf(stderr, "Usage: %s fichier.jpeg\n", argv[0]);
+    	fprintf(stderr, "Usage: %s <option -v pour verbose> fichier.jpeg\n", argv[0]);
+    	return EXIT_FAILURE;
     }
+    char *nom_fichier;
+    if (argc > 2){
+        if (strcmp(argv[1], "-v") == 0){
+            verbose = true;
+            nom_fichier = argv[2];
+        }
+        else
+        {
+            fprintf(stderr, "Usage: %s <option -v pour verbose> fichier.jpeg\n", argv[0]);
+    	    return EXIT_FAILURE;
+        }
+    }
+    else nom_fichier = argv[1];
+
 
     // 1. Lecture du JPEG
-    Bitstream *f = init_bitstream(argv[1]);
+    Bitstream *f = init_bitstream(nom_fichier);
     jpeg_image_t *img = decode_jpeg(f);
     fermer_bitstream(f);
 
@@ -126,7 +145,7 @@ int main(int argc, char **argv)
     uint8_t Ys[h1*v1][8][8], Cbs[h2*v2][8][8], Crs[h3*v3][8][8];
     uint8_t Cbs_up[h1*v1][8][8], Crs_up[h1*v1][8][8];
     
-    FILE* output = ecrire_ppm_pgm(argv[1], img);
+    FILE* output = ecrire_ppm_pgm(nom_fichier, img);
     if (!output) {
         fprintf(stderr, "Error: ecrire_ppm_pgm failed\n");
         return EXIT_FAILURE;
