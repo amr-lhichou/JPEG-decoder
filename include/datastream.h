@@ -71,4 +71,6 @@ uint32_t lire_n_bits_data(Datastream *data, uint32_t n);
  */
 bool est_vide(Datastream *data);
 
+void liberer_memoire_datastream(Datastream *data);
+
 #endif

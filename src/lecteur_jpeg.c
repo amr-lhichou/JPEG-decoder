@@ -15,6 +15,13 @@ void init_jpeg(jpeg_image_t *img){
     img->nb_composantes = 0;
     img->spectre = 0;
     img->data = malloc(sizeof(Data));
+    img->data->tete = NULL;
+    img->data->queue = NULL;
+    for (int i = 0; i < 2; i++) {
+        for (int j = 0; j < 2; j++) { 
+            img->huffman_tables[i][j].nb_symbs = 0;
+        }
+    }
 }
 
 jpeg_image_t* decode_jpeg(Bitstream *f){
@@ -376,4 +383,26 @@ void lire_donnees(Bitstream *f, Data *data){
     } while (!fin);
     if (verbose)
         printf("[EOI]\tmarker found\n");
+}
+
+void liberer_memoire_data(Data *data){
+    if (data == NULL) {
+        return; // rien a liberer
+    }
+    
+    Cellule_t *cel = data->tete;
+    Cellule_t *cel_suiv;
+    
+    while (cel != NULL){
+        cel_suiv = cel->suiv;
+        free(cel);
+        cel = cel_suiv;
+    }
+    
+    free(data);
+}
+
+void liberer_memoire_image(jpeg_image_t *img){
+    liberer_memoire_data(img->data);
+    free(img);
 }

@@ -33,3 +33,8 @@ uint32_t lire_n_bits_data(Datastream *data, uint32_t n){
     }
     return bits;
 }
+
+void liberer_memoire_datastream(Datastream *data){
+    // on libere pas le contenu car c'est deja traité lors de la liberation d'image
+    free(data);
+}

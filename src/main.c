@@ -8,6 +8,7 @@
 #include "lecteur_jpeg.h"
 #include "zigzag.h"
 #include "idct.h"
+#include "idct_rapide.h"
 #include "ycbcr.h"
 #include "huffman.h"
 #include "dequantification.h"
@@ -46,7 +47,7 @@ void decoder_composante_blocs(Datastream *data,
             // IDCT
             applique_idct(bloc_freq, bloc_spat);
 
-            // Level shift + clamp → uint8_t
+            // Level shift + clamp -> uint8_t
             for (int i = 0; i < 8; ++i){
                 for (int j = 0; j < 8; ++j) {
                     int val = bloc_spat[i][j];
@@ -79,12 +80,21 @@ int main(int argc, char **argv)
     // 3. Initialiser Datastream
     Datastream *data = init_datastream(img->data);
 
-    int h1 = img->composantes[0].h;
-    int v1 = img->composantes[0].v;
-    int h2 = img->composantes[1].h;
-    int v2 = img->composantes[1].v;
-    int h3 = img->composantes[2].h;
-    int v3 = img->composantes[2].v;
+    int h1 = 1, v1 = 1, h2 = 1, v2 = 1, h3 = 1, v3 = 1;
+
+    if (img->nb_composantes > 0) {
+        h1 = img->composantes[0].h;
+        v1 = img->composantes[0].v;}
+
+    if (img->nb_composantes > 1) {
+        h2 = img->composantes[1].h;
+        v2 = img->composantes[1].v;
+    }
+
+    if (img->nb_composantes > 2) {
+        h3 = img->composantes[2].h;
+        v3 = img->composantes[2].v;
+    }
 
     uint32_t mcu_horiz = (img->largeur  + (8 * h1 - 1)) / (8 * h1);
     uint32_t mcu_vert  = (img->longueur + (8 * v1 - 1)) / (8 * v1); 
@@ -96,11 +106,13 @@ int main(int argc, char **argv)
     // 4. Construire arbres Huffman pour chaque composante
     huffman_noeud_t *arbre_dc[3] = {0};
     huffman_noeud_t *arbre_ac[3] = {0};
-    int16_t dc_prev[3]           = {0,0,0};
+    int16_t dc_prev[3] = {0,0,0};
+    uint8_t iDC;
+    uint8_t iAC;
 
     for (uint8_t c = 0; c < img->nb_composantes; c++) {
-        uint8_t iDC = img->composantes[c].tableH_DC;
-        uint8_t iAC = img->composantes[c].tableH_AC;
+        iDC = img->composantes[c].tableH_DC;
+        iAC = img->composantes[c].tableH_AC;
         arbre_dc[c] = construire_arbre_huffman(
             img->huffman_tables[0][iDC].num_codes,
             img->huffman_tables[0][iDC].symboles
@@ -124,6 +136,12 @@ int main(int argc, char **argv)
     }
 
     int lignes_restantes = img->longueur;
+    uint8_t lignes_a_ecrire;
+    uint8_t r, g, b; // pour les images colores
+    int i_bloc;
+    int j_bloc;
+    int row;
+    int col;
 
     // 6. Décodage
     for (uint32_t by = 0; by < mcu_vert && lignes_restantes > 0; ++by) {
@@ -138,18 +156,17 @@ int main(int argc, char **argv)
             }
             // Remplissage du bloc pixels
             for (int k = 0; k < h1 * v1; k++) {
-                int i_bloc = k / h1;  // ligne du bloc dans le MCU
-                int j_bloc = k % h1;  // colonne du bloc dans le MCU
+                i_bloc = k / h1;  // ligne du bloc dans le MCU
+                j_bloc = k % h1;  // colonne du bloc dans le MCU
 
                 for (int i = 0; i < 8; i++) {
                     for (int j = 0; j < 8; j++) {
-                        int row = i_bloc * 8 + i;
-                        int col = j_bloc * 8 + j;
+                        row = i_bloc * 8 + i;
+                        col = j_bloc * 8 + j;
 
                         if (img->nb_composantes == 1) {
                             pixels[bx][row][col] = Ys[k][i][j];
                         } else {
-                            uint8_t r, g, b;
                             ycbcr_vers_rgb(Ys[k][i][j], Cbs_up[k][i][j], Crs_up[k][i][j], &r, &g, &b);
                             pixels[bx][row][col] = (r << 16) | (g << 8) | b;
                         }
@@ -159,7 +176,7 @@ int main(int argc, char **argv)
 
         }
 
-    uint8_t lignes_a_ecrire = (lignes_restantes >= v1 * 8) ? v1 * 8 : lignes_restantes;
+    lignes_a_ecrire = (lignes_restantes >= v1 * 8) ? v1 * 8 : lignes_restantes;
     ecrire_ligne_blocs(output, mcu_horiz, lignes_a_ecrire,v1, h1 ,pixels, img);
     lignes_restantes -= lignes_a_ecrire;
     }
@@ -167,6 +184,16 @@ int main(int argc, char **argv)
     // 7. Écriture fichier
     printf("Décodage terminé\n");
     fclose(output);
+
+    // 8. Libération mémoire
+    for (uint8_t c = 0; c < img->nb_composantes; c++) {
+        liberer_arbre_huffman(arbre_dc[c]);
+        liberer_arbre_huffman(arbre_ac[c]);
+    }
+    liberer_memoire_image(img);
+    liberer_memoire_datastream(data);
+
+
 
     return EXIT_SUCCESS;
 }

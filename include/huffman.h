@@ -71,4 +71,6 @@ int16_t decodage_ac(Datastream *stream, huffman_noeud_t *racine, int16_t block[6
 
 void afficher_arbre_huffman(huffman_noeud_t *racine, uint32_t path);
 
+void liberer_arbre_huffman(huffman_noeud_t *racine);
+
 #endif // HUFFMAN_H_

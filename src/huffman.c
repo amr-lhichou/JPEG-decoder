@@ -18,9 +18,11 @@ huffman_noeud_t *creation_noeud() {
 
 void inserer_code(huffman_noeud_t *racine, uint64_t code, uint8_t longueur, int8_t symbole) {
     huffman_noeud_t *noeud = racine;
+    int8_t bit;
 
-    for(int8_t i = longueur - 1; i >= 0; i--) {  // Parcourt les bits du code
-        int8_t bit = (code >> i) & 1;            // Extrait le bit i 
+    for (int8_t i = longueur - 1; i >= 0; i--)
+    {                                            // Parcourt les bits du code
+        bit = (code >> i) & 1;            // Extrait le bit i 
         if(bit == 0) {
             if(!noeud->gauche) { noeud->gauche = creation_noeud(); }  // Crée noeud gauche si vide
             noeud = noeud->gauche;
@@ -41,8 +43,10 @@ huffman_noeud_t *construire_arbre_huffman(uint8_t nb_symboles[16], int8_t symbol
 
     uint64_t code = 0;
 
+    uint8_t count;
+
     for (uint8_t longueur = 1; longueur <= 16; longueur++) {
-        uint8_t count = nb_symboles[longueur - 1];
+        count = nb_symboles[longueur - 1];
 
         for (uint8_t i = 0; i < count; i++) {
             inserer_code(racine, code, longueur, symboles[symbole_index]);
@@ -58,9 +62,10 @@ huffman_noeud_t *construire_arbre_huffman(uint8_t nb_symboles[16], int8_t symbol
 
 int8_t decodage_huffman(Datastream *stream, huffman_noeud_t *racine) {
     huffman_noeud_t *noeud = racine;
+    int8_t bit;
 
     while(noeud && !noeud->est_feuille) {
-        int8_t bit = lire_bit_data(stream);                  // Lit un bit
+        bit = lire_bit_data(stream);                  // Lit un bit
         if(bit == -1) {
             return -1;                                   // Erreur de lecture
         }
@@ -105,8 +110,13 @@ int16_t decodage_ac(Datastream *stream, huffman_noeud_t *racine, int16_t bloc[64
 
     memset(&bloc[1], 0, (64 - 1) * sizeof(int16_t));  // Zero bloc[1] to bloc[63]
     uint8_t k = 1;  // la position dans le bloc
+    uint8_t rle;
+    uint8_t magnitude;
+    int16_t valeur_ac;
+    int16_t bits;
 
-    while(k < 64) {
+    while (k < 64)
+    {
         int symbole = decodage_huffman(stream, racine);
         if (symbole == -1) return -1;
 
@@ -118,15 +128,15 @@ int16_t decodage_ac(Datastream *stream, huffman_noeud_t *racine, int16_t bloc[64
             continue;
         }
 
-        uint8_t rle = usymbole >> 4;         // Nombres de zéros à sauter
-        uint8_t magnitude = usymbole & 0x0F; // Magnitude du coefficient
+        rle = usymbole >> 4;         // Nombres de zéros à sauter
+        magnitude = usymbole & 0x0F; // Magnitude du coefficient
 
         k += rle;                          // Avance de rle zéros
         if (k >= 64) return -1;  // Invalid RunLength (exceeds block size)
 
-        int16_t valeur_ac = 0;
+        valeur_ac = 0;
         if (magnitude > 0) {
-            int16_t bits = lire_n_bits_data(stream, magnitude);
+            bits = lire_n_bits_data(stream, magnitude);
             if (bits == -1) return -1;
 
             if (bits < (1 << (magnitude - 1))) {
@@ -154,4 +164,14 @@ void afficher_arbre_huffman(huffman_noeud_t *racine, uint32_t path){
         afficher_arbre_huffman(racine->droite, path*2 + 1);
     }
 
+}
+
+void liberer_arbre_huffman(huffman_noeud_t *racine){
+    if (racine == NULL)
+        return;
+
+    liberer_arbre_huffman(racine->gauche);
+    liberer_arbre_huffman(racine->droite);
+    
+    free(racine);
 }

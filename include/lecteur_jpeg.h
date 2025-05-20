@@ -211,5 +211,8 @@ void ajout_en_tete(Data *l, uint8_t val);
  */
 void ajout_en_queue(Data *l, uint8_t val);
 
+void liberer_memoire_data(Data *data);
+
+void liberer_memoire_image(jpeg_image_t *img);
 
 #endif

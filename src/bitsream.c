@@ -26,6 +26,7 @@ Bitstream* init_bitstream(char* nom_fichier){
 
 void fermer_bitstream(Bitstream *fichier){
     fclose(fichier->ptr);
+    free(fichier);
     return;
 }
 
