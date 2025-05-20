@@ -1,11 +1,4 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdint.h>
-#include <string.h>
-#include <stdbool.h>
 #include "../include/lecteur_jpeg.h"
-#include "../include/bitstream.h"
-#include "../include/datastream.h"
 
 bool verbose = false;
 

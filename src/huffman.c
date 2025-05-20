@@ -1,7 +1,3 @@
-#include <stdlib.h>
-#include <stdint.h>
-#include <string.h>
-
 #include "../include/huffman.h"
 #include "../include/datastream.h"
 

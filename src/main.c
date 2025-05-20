@@ -3,9 +3,6 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "bitstream.h"
-#include "datastream.h"
-#include "lecteur_jpeg.h"
 #include "zigzag.h"
 #include "idct.h"
 #include "idct_rapide.h"

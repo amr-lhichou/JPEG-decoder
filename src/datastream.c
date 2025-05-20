@@ -1,4 +1,5 @@
 #include "../include/datastream.h"
+#include "../include/bitstream.h"
 
 
 Datastream *init_datastream(Data *OGdata){

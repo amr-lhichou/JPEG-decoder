@@ -1,7 +1,3 @@
-#include <stdlib.h>
-#include <stdio.h>
-#include <stdint.h>
-#include <string.h>
 #include "../include/bitstream.h"
 
 Bitstream* init_bitstream(char* nom_fichier){
