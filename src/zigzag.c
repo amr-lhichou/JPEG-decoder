@@ -21,7 +21,7 @@ static const uint8_t zigzag_order[64][2] = {
  * Réordonne un vecteur 1D de 64 coefficients en bloc 8x8
  * selon l’ordre inverse du zigzag JPEG.
  */
-void inverse_zigzag(int16_t input[64], int16_t bloc[8][8]) {
+void inverse_zigzag(int16_t input[64], int32_t bloc[8][8]) {
     for (int i = 0; i < 64; i++) {
         int ligne = zigzag_order[i][0];
         int colonne = zigzag_order[i][1];

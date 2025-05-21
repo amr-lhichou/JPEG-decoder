@@ -23,7 +23,7 @@ void decoder_composante_blocs(Datastream *data,
         for (int hv = 0; hv < comp->h*comp->v; hv++) {
             // Lire bloc Huffman (DC + AC)
             int16_t bloc1d[64] = {0};
-            int16_t bloc_freq[8][8];
+            int32_t bloc_freq[8][8];
             int16_t bloc_spat[8][8];
 
             int16_t dc_val = decodage_dc(data, arbre_dc, *dc_prev);

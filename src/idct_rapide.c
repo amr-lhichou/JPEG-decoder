@@ -85,7 +85,7 @@ void idct_2d(const int32_t bloc_freq[8][8], int16_t bloc_pix[8][8]) {
 
         // Écrire dans le bloc de sortie
         for (int i = 0; i < 8; i++) {
-            bloc_pix[i][j] = (int16_t)colonne_out[i];
+            bloc_pix[i][j] = (int16_t)colonne_out[i] + 128;
         }
     }
 }

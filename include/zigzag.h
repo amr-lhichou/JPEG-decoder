@@ -10,6 +10,6 @@
 * @param bloc matrice 8x8 remplie par les coefficient de input en ordre naturel
 *
 */
-void inverse_zigzag(int16_t input[64], int16_t bloc[8][8]);
+void inverse_zigzag(int16_t input[64], int32_t bloc[8][8]);
 
 #endif

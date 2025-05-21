@@ -6,7 +6,7 @@
  * Applique la DCT inverse sur un bloc 8×8 de fréquences,
  * pour retrouver un bloc spatial avec des valeurs proches des pixels.
  */
-void applique_idct(const int16_t freq_bloc[8][8], int16_t spatial_bloc[8][8]) {
+void applique_idct(const int32_t freq_bloc[8][8], int16_t spatial_bloc[8][8]) {
     double somme;
     double alpha_u;
     double alpha_v;
