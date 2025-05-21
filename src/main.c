@@ -12,6 +12,7 @@
 #include "ppm.h"
 #include "upsampling.h"
 
+bool rapide = false; // determine si on utilise l'iDCT rapide ou pas
 
 void decoder_composante_blocs(Datastream *data,
                               quant_table_t quant_table[],
@@ -42,7 +43,11 @@ void decoder_composante_blocs(Datastream *data,
             inverse_zigzag(bloc1d, bloc_freq);
 
             // IDCT
-            applique_idct(bloc_freq, bloc_spat);
+            if (rapide){
+                idct_2d(bloc_freq, bloc_spat);
+            } else {
+                applique_idct(bloc_freq, bloc_spat);
+            }
 
             // Level shift + clamp -> uint8_t
             for (int i = 0; i < 8; ++i){
@@ -50,7 +55,7 @@ void decoder_composante_blocs(Datastream *data,
                     int val = bloc_spat[i][j];
                     if (val < 0) val = 0;
                     if (val > 255) val = 255;
-                    blocs_out[hv][i][j] = (uint8_t)val;
+                    blocs_out[hv][i][j] = val;
                 }
             }  
         }
@@ -58,29 +63,22 @@ void decoder_composante_blocs(Datastream *data,
 
 int main(int argc, char **argv)
 {
-    if (argc < 2) {
-    	/* 
-            Si y'a pas au moins un argument en ligne de commandes, on
-    	    boude. 
-        */
-    	fprintf(stderr, "Usage: %s fichier.jpeg\n", argv[0]);
-    	fprintf(stderr, "Usage: %s <option -v pour verbose> fichier.jpeg\n", argv[0]);
-    	return EXIT_FAILURE;
-    }
     char *nom_fichier;
-    if (argc > 2){
-        if (strcmp(argv[1], "-v") == 0){
+    for (int i = 1; i < argc; i++)
+    {
+        if (strcmp(argv[i], "-v") == 0) {
             verbose = true;
-            nom_fichier = argv[2];
-        }
-        else
-        {
-            fprintf(stderr, "Usage: %s <option -v pour verbose> fichier.jpeg\n", argv[0]);
-    	    return EXIT_FAILURE;
+        } else if (strcmp(argv[i], "-r") == 0) {
+            rapide = true;
+        } else if (argv[i][0] == '-') {
+            fprintf(stderr, "Option inconnue : %s\n", argv[i]);
+            fprintf(stderr, "Usage: %s [-v pour verbose] [-r pour rapide] fichier.jpeg\n", argv[0]);
+            return EXIT_FAILURE;
+        } else {
+            // On suppose que c’est le nom du fichier
+            nom_fichier = argv[i];
         }
     }
-    else nom_fichier = argv[1];
-
 
     // 1. Lecture du JPEG
     Bitstream *f = init_bitstream(nom_fichier);

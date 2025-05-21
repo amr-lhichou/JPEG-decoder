@@ -1,12 +1,12 @@
 #include "idct_rapide.h"
 #include <math.h>
 
-// Constantes utilisées pour les rotations
-#define C4 0.70710678  // cos(pi/4)
-#define C2 0.92387953  // cos(pi/8)
-#define C6 0.38268343  // cos(3pi/8)
-#define S2 0.38268343  // sin(pi/8)
-#define S6 0.92387953  // sin(3pi/8)
+// Constantes trigonométriques avec plus de précision
+#define C2  0.9238795325112867  // cos(pi/8)
+#define C4  0.7071067811865476  // cos(pi/4)
+#define C6  0.3826834323650898  // cos(3pi/8)
+#define S2  0.3826834323650898  // sin(pi/8)
+#define S6  0.9238795325112867  // sin(3pi/8)
 
 /**
  * Implémentation de l'IDCT rapide 1D (8 éléments).
@@ -62,30 +62,32 @@ void idct_1d(const int32_t in[8], int32_t out[8]) {
  * Implémentation de l'IDCT rapide 2D sur un bloc 8x8.
  * On applique l'IDCT rapide 1D sur chaque ligne, puis sur chaque colonne.
  */
-void idct_2d(const int32_t bloc_freq[8][8], int16_t bloc_pix[8][8]) {
+ void idct_2d(const int32_t bloc_freq[8][8], int16_t bloc_image[8][8]) {
     int32_t temp[8][8];
+    int32_t colonne_in[8], colonne_out[8];
+    int val;
 
-    // Étape 1 : IDCT 1D sur chaque ligne
+    // IDCT sur les lignes
     for (int i = 0; i < 8; i++) {
         idct_1d(bloc_freq[i], temp[i]);
     }
 
-    // Étape 2 : IDCT 1D sur chaque colonne du résultat temporaire
-    int32_t colonne_in[8];
-    int32_t colonne_out[8];
-
+    // IDCT sur les colonnes
     for (int j = 0; j < 8; j++) {
-        // Extraire la colonne
         for (int i = 0; i < 8; i++) {
             colonne_in[i] = temp[i][j];
         }
 
-        // Appliquer l'IDCT 1D
         idct_1d(colonne_in, colonne_out);
 
-        // Écrire dans le bloc de sortie
+        // Décalage + clamp dans [0,255]
         for (int i = 0; i < 8; i++) {
-            bloc_pix[i][j] = (int16_t)colonne_out[i] + 128;
+            val = colonne_out[i] + 128;
+
+            if (val < 0) val = 0;
+            if (val > 255) val = 255;
+
+            bloc_image[i][j] = (uint8_t)val;
         }
     }
 }

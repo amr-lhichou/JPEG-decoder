@@ -14,7 +14,7 @@
 *
 */
 
-void applique_idct(const int32_t freq_bloc[8][8],int16_t spatial_bloc[8][8]);
+void applique_idct(const int32_t freq_bloc[8][8], int16_t spatial_bloc[8][8]);
 
 
 #endif
