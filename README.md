@@ -108,15 +108,53 @@ main.c
 ├── idct_rapide.h
 ├── ycbcr.h
 ├── ppm.h
-|   └── lecteur_jpeg.h
-|       ├── bitstream.h
+│   └── lecteur_jpeg.h
+│       ├── bitstream.h
 │       └── dequantification.h
 └── upsampling.h
     └── lecteur_jpeg.h
 ```
 
+## Structures de données
 
-# Avancement
+L'image ci-dessous illustre les principales structures de données utilisées dans le projet pour le décodage JPEG. Ces structures permettent de gérer les métadonnées de l'image, les flux binaires, les données compressées, ainsi que les arbres de Huffman.
+
+![Structures de données](bin/structs.jpg)
+
+### Description des structures :
+1. **`jpeg_image_t`** :  
+   - Représente l'image JPEG avec ses métadonnées et données compressées.  
+   - Contient :
+     - `largeur`, `longueur` : Dimensions de l'image.
+     - `nb_composantes` : Nombre de composantes (1 pour niveaux de gris, 3 pour couleur).
+     - `composantes[]` : Tableau décrivant chaque composante (facteurs d'échantillonnage, tables de Huffman associées, etc.).
+     - `quant_tables[]` : Tables de quantification.
+     - `huffman_tables[]` : Tables de Huffman pour les coefficients DC et AC.
+     - `data` : Liste chaînée contenant les données compressées.
+
+2. **`Bitstream`** :  
+   - Permet la lecture bit par bit ou octet par octet des données JPEG.  
+   - Contient :
+     - `ptr` : Pointeur vers le fichier JPEG.
+     - `oct` : Octet courant en cours de lecture.
+     - `pos` : Position actuelle dans l'octet.
+
+3. **`Datastream`** :  
+   - Structure pour gérer les données compressées organisées en bits.  
+   - Contient :
+     - `oct_courant` : Pointeur vers la cellule courante dans une liste chaînée.
+     - `bit_pos` : Position actuelle dans l'octet.
+
+4. **Arbre de Huffman (`huffman_noeud_t`)** :  
+   - Représente un nœud dans l'arbre de Huffman utilisé pour le décodage.  
+   - Contient :
+     - `valide` : Indique si le nœud est une feuille.
+     - `symbole` : Valeur associée au nœud (si feuille).
+     - Pointeurs vers les fils gauche et droit.
+
+Ces structures sont essentielles pour chaque étape du pipeline de décodage JPEG, de la lecture des données compressées jusqu'à la reconstruction des blocs de pixels.
+
+# Timeline
 
 ## - Le 06 Mai 2025
 
